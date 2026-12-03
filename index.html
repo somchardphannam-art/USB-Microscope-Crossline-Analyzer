@@ -3,92 +3,427 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>USB Microscope Crossline Analyzer V1.1.3</title>
+<title>USB Microscope Crossline Analyzer V2.0.4.2</title>
 <style>
-:root{--bg:#eef5ef;--panel:#fff;--ink:#203329;--muted:#64756b;--accent:#6f9f7c;--line:#d9e5db}
+:root{--bg:#eef5ef;--panel:#fff;--ink:#203329;--muted:#64756b;--accent:#6f9f7c;--line:#d9e5db;--soft:#eff7f0;--header:#dcecdf;--button-bg:#edf5ee;--button-ink:#254a30;--input-bg:#fff;--viewer-bg:#17231c}
+body[data-theme="blue"]{--bg:#edf4ff;--panel:#fff;--ink:#1d3557;--muted:#637895;--accent:#3978c5;--line:#cbdaf0;--soft:#eaf2ff;--header:#d9e8ff;--button-bg:#eaf2ff;--button-ink:#214b80;--input-bg:#fff}
+body[data-theme="light"]{--bg:#f5f6f7;--panel:#fff;--ink:#252a31;--muted:#68717c;--accent:#64748b;--line:#dce0e5;--soft:#f0f2f4;--header:#e9edf1;--button-bg:#f1f3f5;--button-ink:#303944;--input-bg:#fff}
+body[data-theme="dark"]{--bg:#171b22;--panel:#232a34;--ink:#edf2f7;--muted:#a7b2c0;--accent:#69a7e8;--line:#3a4655;--soft:#303b49;--header:#202936;--button-bg:#303b49;--button-ink:#edf2f7;--input-bg:#1c2430;--viewer-bg:#0c1118}
+body[data-theme="minimal"]{--bg:#f4f4f2;--panel:#fff;--ink:#282828;--muted:#777;--accent:#555;--line:#dededb;--soft:#f2f2ef;--header:#e9e9e5;--button-bg:#f5f5f2;--button-ink:#333;--input-bg:#fff}
+body[data-theme="pastel-pink"]{--bg:#fff1f7;--panel:#fffafd;--ink:#4a293d;--muted:#8a6b7c;--accent:#cf83ae;--line:#efd5e3;--soft:#fce8f2;--header:#e8b5d0;--button-bg:#fbe8f1;--button-ink:#673d58;--input-bg:#fffafd}
+body[data-theme="pastel-green"]{--bg:#eef6ef;--panel:#fff;--ink:#203329;--muted:#64756b;--accent:#6f9f7c;--line:#d9e5db;--soft:#eff7f0;--header:#dcecdf;--button-bg:#edf5ee;--button-ink:#254a30;--input-bg:#fff}
+body[data-theme="digital"]{--bg:#071b1c;--panel:#0d2929;--ink:#d8fff5;--muted:#7fb9b0;--accent:#00d4b1;--line:#18514c;--soft:#103633;--header:#0b3531;--button-bg:#103d38;--button-ink:#cffff4;--input-bg:#092321;--viewer-bg:#020d0d}
+body{transition:background .18s ease,color .18s ease}
+
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif}
-header{padding:15px 22px;background:#dcecdf;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:15px 22px;background:var(--header);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 h1{font-size:20px;margin:0}header small{display:block;color:var(--muted);margin-top:3px}
 main{max-width:1600px;margin:auto;padding:15px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:15px}
+.app-header{padding:12px 22px;background:var(--header);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.header-title h1{font-size:20px;margin:0}.header-title small{display:block;color:var(--muted);margin-top:3px}
+.release-meta{display:flex;align-items:center;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.release-meta strong{font-size:13px;color:var(--ink)}
+.theme-bar{display:flex;align-items:center;gap:9px;padding:8px 22px;background:var(--soft);border-bottom:1px solid var(--line)}
+.theme-bar label{font-size:12px;font-weight:700;color:var(--muted)}
+.theme-bar select{width:auto;min-width:125px;padding:5px 8px}
+
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px #24452c0a;overflow:hidden}
 .panel h2{font-size:15px;margin:0;padding:12px 14px;border-bottom:1px solid var(--line)}
-.viewer-wrap{padding:11px}.viewer{position:relative;background:#17231c;border-radius:8px;overflow:hidden;min-height:250px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
-video{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
-#overlay{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.viewer-wrap{padding:11px}.viewer{position:relative;background:var(--viewer-bg,#17231c);border-radius:8px;overflow:hidden;min-height:250px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+video{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;transform-origin:center center;will-change:transform}
+#overlay{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transform-origin:center center;will-change:transform}
+.view-controls{border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.cal-status{padding:8px 10px;border-radius:8px;background:#f1f4f1;font-weight:700;font-size:12px;margin:8px 0}
+.cal-status.active{background:#e5f4e9;color:#176b39}
+.cal-status.warning{background:#fff0d8;color:#8a4b00;border:1px solid #e7b45f}
+.measure-item{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;margin:5px 0;font-size:12px}
+.inspection-table{width:100%;border-collapse:collapse;font-size:11px;min-width:570px}
+.inspection-table th,.inspection-table td{border:1px solid var(--line);padding:6px 5px;text-align:center;white-space:nowrap}
+.inspection-table th{background:var(--soft);font-weight:700}
+.inspection-table input{width:76px;min-width:0;padding:5px 4px;font-size:11px}
+.inspection-table .result-name{text-align:left;white-space:normal;min-width:110px}
+.inspection-table .pass{color:#16733a;font-weight:800}
+.inspection-table .fail{color:#b42318;font-weight:800}
+.inspection-table .pending{color:#8a6500;font-weight:700}
+.table-wrap{overflow-x:auto;max-width:100%}
+.measure-item{align-items:flex-start;flex-wrap:wrap}
+.measure-main{display:flex;flex:1;min-width:130px;flex-direction:column;gap:2px}
+.measure-actions{display:flex;gap:4px;flex-wrap:wrap}
+.measure-actions button{padding:4px 6px;font-size:10px}
+.measure-actions select{width:auto;min-width:105px;padding:4px;font-size:10px}
+.group-color-list{display:flex;flex-direction:column;gap:6px;margin:7px 0}
+.group-color-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
+.group-color-row .group-color-name{flex:1;min-width:0;font-size:11px;font-weight:600;overflow-wrap:anywhere}
+.group-color-row input[type=color],.measure-color-input{width:30px;height:25px;padding:1px;border:1px solid var(--border);border-radius:5px;background:transparent;cursor:pointer}
+.group-color-row button{padding:4px 7px;font-size:10px}
+.measure-color-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.measure-color-controls button{padding:4px 6px;font-size:10px}
+.measure-color-controls button.active{outline:2px solid var(--accent);font-weight:700}
+.measure-color-controls input[type=color]:disabled{opacity:.35;cursor:not-allowed}
+.measure-color-controls input[type=color]:not(:disabled){outline:2px solid var(--accent);outline-offset:1px}
+
+.measure-color-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.group-cell{white-space:nowrap}
+
+.measure-item .measure-sub{font-size:10px;color:var(--muted)}
+.measure-item .measure-title{font-weight:700}
+
+
+.calibration-section .divider{height:1px;background:var(--line);margin:10px 0}
+.viewer.calibration-mode #overlay,.viewer.measure-mode #overlay{cursor:crosshair}
+.viewer.pan-active #overlay{cursor:grab}
+.viewer.pan-active #overlay:active{cursor:grabbing}
 .placeholder{color:#d7e4d9;text-align:center;padding:20px;z-index:1}.placeholder strong{display:block;font-size:18px;margin-bottom:6px}
 .status{padding:7px 11px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .controls{padding:11px 13px;display:grid;gap:10px}.field{display:grid;gap:5px}.field label,.field-title{font-size:12px;font-weight:650;color:#506257}
-select,input[type=number],input[type=text]{width:100%;border:1px solid var(--line);border-radius:7px;padding:7px;background:#fff;color:var(--ink)}
+select,input[type=number],input[type=text]{width:100%;border:1px solid var(--line);border-radius:7px;padding:7px;background:var(--input-bg);color:var(--ink)}
 input[type=range]{width:100%;accent-color:var(--accent)}input[type=color]{width:42px;height:30px;border:0;background:none;padding:0}
 .row{display:flex;align-items:center;gap:8px}.row>*{flex:1;min-width:0}
-button{border:1px solid #b9cfbd;background:#edf5ee;color:#254a30;padding:8px 10px;border-radius:8px;font-weight:650;cursor:pointer}
-button.primary{background:#638d6d;color:#fff;border-color:#638d6d}button.danger{color:#9b3333;border-color:#e4baba;background:#fff5f5}
+button{border:1px solid var(--line);background:var(--button-bg);color:var(--button-ink);padding:8px 10px;border-radius:8px;font-weight:650;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button.danger{color:#9b3333;border-color:#e4baba;background:#fff5f5}
 button:disabled{opacity:.45;cursor:not-allowed}.btnrow{display:flex;gap:7px;flex-wrap:wrap}.btnrow button{flex:1}
 .check{display:flex;align-items:center;gap:8px;font-size:13px}.check input{accent-color:var(--accent)}
 .value{font-variant-numeric:tabular-nums;color:var(--muted);font-size:11px}
 .section{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:9px}.section-title{font-size:13px;font-weight:750}
 .ref-list{display:grid;gap:5px;max-height:145px;overflow:auto}
 .ref-item{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:7px;padding:6px 8px;cursor:pointer;font-size:12px}
-.ref-item.active{border-color:#6f9f7c;background:#eff7f0}.ref-item span:nth-child(2){flex:1}
+.ref-item.active{border-color:var(--accent);background:var(--soft)}
+.ref-item{gap:6px;min-width:0}
+.ref-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:45px}
+.ref-item.ref-hidden .ref-name{text-decoration:line-through;opacity:.58}
+.ref-item.ref-locked{border-style:dashed}
+.ref-actions{display:flex;gap:3px;flex-shrink:0}
+.ref-action{padding:3px 5px;border-radius:5px;font-size:10px;line-height:1.25;font-weight:600}
+.ref-action.active{border-color:var(--accent);background:var(--soft)}
+.ref-item span:nth-child(2){flex:1}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 .note{font-size:11px;color:var(--muted)}
+.report-section{border-top:2px solid var(--accent);margin-top:14px;padding-top:12px;display:grid;gap:10px}
+.report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.report-grid .field{min-width:0}
+.report-grid input,.report-grid select{min-width:0}
+.report-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.report-kpi{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:8px;text-align:center}
+.report-kpi strong{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.report-kpi span{font-size:10px;color:var(--muted)}
+.report-image-wrap{border:1px dashed var(--line);border-radius:8px;padding:8px;min-height:90px;display:flex;align-items:center;justify-content:center;background:var(--soft)}
+.report-image-wrap img{max-width:100%;max-height:300px;object-fit:contain}
+.report-actions{display:flex;gap:7px;flex-wrap:wrap}
+.report-actions button{flex:1}
+.report-status{font-weight:800;padding:7px 10px;border-radius:7px;background:var(--soft)}
+.report-status.pass{color:#16733a;background:#e7f6ec}
+.report-status.fail{color:#b42318;background:#fff0ef}
+.report-status.pending{color:#8a6500;background:#fff7df}
+.inspection-table .spec-input{width:72px}
+.inspection-table .actual-cell{font-weight:700}
+.inspection-table .status-cell{font-weight:800}
+.report-history-row{display:flex;gap:7px;align-items:center;justify-content:space-between;border:1px solid var(--line);padding:6px 8px;border-radius:7px;font-size:11px}
+@media(max-width:650px){.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{body{background:#fff!important;color:#111!important}.app-header,.theme-bar,main>section:first-child,aside,footer{display:none!important}.print-report{display:block!important}}
+
 @media(max-width:900px){main{grid-template-columns:1fr}}
+
+.spec-unused input:disabled{opacity:.28;cursor:not-allowed;background:var(--panel,transparent)}
+.spec-mode{min-width:112px}
+.inspection-table .spec-input{min-width:72px}
+
+
+/* V2.0.3 · Inspection workspace and live-view continuity */
+.viewer-wrap{padding:4px 0 8px}
+.viewer{max-height:54vh;aspect-ratio:16/9}
+.inspection-workspace{margin-top:14px}
+#inspectionDataDetails{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.inspection-summary{display:flex;align-items:center;gap:14px;flex-wrap:wrap;list-style:none;cursor:pointer;padding:12px 14px;background:var(--soft);font-weight:700}
+.inspection-summary::-webkit-details-marker{display:none}
+.inspection-summary-title{font-size:14px}
+.inspection-summary-kpis{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:500}
+.inspection-summary-kpis b{color:var(--ink);margin-left:3px}
+.inspection-summary-kpis .compact-pass b{color:#26945B}
+.inspection-summary-kpis .compact-fail b{color:#D64545}
+.collapse-hint{margin-left:auto;color:var(--accent);font-size:12px}
+#inspectionDataDetails[open] .collapse-hint::after{content:' · Collapse'}
+#inspectionDataDetails:not([open]) .collapse-hint::after{content:' · Expand'}
+.inspection-workspace-content{padding:12px}
+#inspectionTableWrap{max-height:390px;overflow:auto;overscroll-behavior:contain}
+#inspectionTableWrap table{border-collapse:separate;border-spacing:0}
+#inspectionTableWrap thead th{position:sticky;top:0;z-index:4;background:var(--header);box-shadow:0 1px 0 var(--line)}
+#inspectionTableWrap tbody tr{cursor:pointer;transition:background .12s ease}
+#inspectionTableWrap tbody tr.selected-measurement{background:color-mix(in srgb,var(--accent) 17%,var(--panel));outline:2px solid var(--accent);outline-offset:-2px}
+#inspectionTableWrap tbody tr:hover{background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.measure-item.selected-measurement{outline:2px solid var(--accent);background:var(--soft)}
+.measure-item{cursor:pointer}
+@media(max-width:900px){
+ .viewer-wrap{top:0}
+ .viewer{max-height:42vh}
+ .inspection-summary-kpis{gap:7px}
+}
+
+
+/* V2.0.4 · Normal / Fixed Live View display modes */
+.live-mode-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:12px;border-bottom:1px solid var(--line)}
+.live-mode-bar h2{flex:1;min-width:0}
+.live-mode-control{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.live-mode-control label{font-size:11px;font-weight:650;color:var(--muted)}
+.live-mode-control select{width:auto;min-width:116px;padding:6px 9px;font-size:12px}
+.live-fixed-header{background:var(--panel)}
+.controls-scroll-area{display:contents}
+.panel.live-fixed-mode{
+ position:sticky;top:8px;height:calc(100vh - 16px);max-height:calc(100vh - 16px);
+ display:flex;flex-direction:column;overflow:hidden;z-index:20;align-self:start;
+}
+.live-fixed-mode .live-fixed-header{flex:0 0 auto;min-height:0}
+.live-fixed-mode .viewer-wrap{padding:7px 11px 5px}
+.live-fixed-mode .viewer{height:min(42vh,430px);max-height:42vh;min-height:180px;aspect-ratio:auto}
+.live-fixed-mode .status{flex:0 0 auto;padding:5px 12px 8px}
+.live-fixed-mode .controls-scroll-area{
+ display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+ overscroll-behavior:contain;scrollbar-gutter:stable;padding-bottom:12px;
+}
+.live-fixed-mode .controls{padding-top:7px}
+.live-fixed-mode .inspection-workspace{margin-bottom:12px}
+@media(max-width:900px){
+ .live-mode-bar{align-items:flex-start;flex-wrap:wrap;padding-right:10px}
+ .live-mode-control{padding:0 0 8px 12px}
+ .panel.live-fixed-mode{top:0;height:100vh;max-height:100vh}
+ .live-fixed-mode .viewer{height:36vh;max-height:36vh;min-height:160px}
+}
+
+
+/* V2.0.4.2 · Inspection table single-click editing and layout order */
+#inspectionTableWrap input.spec-input:focus,
+#inspectionTableWrap select.spec-input:focus{
+ position:relative;z-index:5;outline:2px solid var(--accent);outline-offset:1px;
+}
+#inspectionTableWrap tbody tr{cursor:default}
+#inspectionTableWrap tbody tr td:not(:has(input,select,button,textarea)){cursor:pointer}
+.view-controls{margin-top:14px}
+
 </style>
 </head>
 <body>
-<header><div><h1>USB Microscope Crossline Analyzer</h1><small>Live camera reference overlay · V1.1.3</small></div><div class="value">Developed by Somchard</div></header>
+<header class="app-header">
+ <div class="header-title"><h1>USB Microscope Crossline Analyzer</h1><small>Engineering Inspection & Measurement Report</small></div>
+ <div class="release-meta">
+  <strong>Version V2.0.4.2</strong>
+  <span>Updated: 2026-12-02</span>
+  <span>Developed by Somchard</span>
+ </div>
+</header>
+<div class="theme-bar">
+ <label for="themeSelect">🎨 Theme</label>
+ <select id="themeSelect" aria-label="Select application theme">
+  <option value="blue">Blue</option><option value="light">Light</option><option value="dark">Dark</option><option value="minimal">Minimal</option><option value="pastel-pink">Pastel Pink</option><option value="pastel-green" selected>Pastel Green</option><option value="digital">Digital</option>
+ </select>
+</div>
 <main>
 <section class="panel">
- <h2>Live Microscope View</h2>
+ <div class="live-mode-bar">
+  <h2>Live Microscope View</h2>
+  <div class="live-mode-control">
+   <label for="liveViewMode">Display Mode</label>
+   <select id="liveViewMode" aria-label="Live View display mode">
+    <option value="normal" selected>Normal</option>
+    <option value="fixed">Fixed View</option>
+   </select>
+  </div>
+ </div>
+ <div class="live-fixed-header">
  <div class="viewer-wrap"><div class="viewer" id="viewer">
   <video id="video" autoplay playsinline muted></video><canvas id="overlay"></canvas>
   <div class="placeholder" id="placeholder"><strong>Camera not connected</strong>Select your USB Microscope and press Start Camera.</div>
  </div></div>
  <div class="status"><span id="cameraStatus">Camera: Not started</span><span id="resolution">Resolution: —</span></div>
+ </div>
+ <div class="controls-scroll-area" id="controlsScrollArea">
  <div class="controls">
   <div class="row">
    <div class="field"><label for="cameraSelect">Camera device</label><select id="cameraSelect"><option value="">Select camera…</option></select></div>
    <div class="field"><label for="resolutionSelect">Preferred resolution</label><select id="resolutionSelect"><option value="default">Device default</option><option value="1280x720">1280 × 720</option><option value="1920x1080">1920 × 1080</option><option value="640x480">640 × 480</option></select></div>
   </div>
   <div class="btnrow"><button class="primary" id="startBtn">Start Camera</button><button id="stopBtn" disabled>Stop Camera</button><button id="freezeBtn" disabled>Freeze Frame</button><button id="snapshotBtn" disabled>Save Snapshot</button></div>
+  <div class="section calibration-section">
+   <div class="section-title">Image Calibration & Measurement</div>
+   <div class="field"><label for="calMethod">Calibration method</label><select id="calMethod"><option value="scale">Option A · Calibration Scale</option><option value="master">Option B · Master Sample</option></select></div>
+   <div class="row">
+    <div class="field"><label for="calKnown">Known reference distance</label><input id="calKnown" type="number" min="0.000001" step="any" value="1.00"></div>
+    <div class="field"><label for="calUnit">Unit</label><select id="calUnit"><option value="mm">mm</option><option value="µm">µm</option></select></div>
+   </div>
+   <div class="btnrow"><button id="startCalibration" class="primary">Set Calibration · Select 2 Points</button><button id="cancelCalibration">Cancel</button></div>
+   <div class="note" id="calHelp">Option A: select two points across a known scale distance. Option B: select two points across a known dimension on your master sample.</div>
+   <div class="cal-status" id="calStatus">Not Calibrated</div>
+   <div class="note" id="calFactor">Calibration factor: —</div>
+   <div class="divider"></div>
+   <div class="section-title">Measurement Tools</div>
+   <div class="btnrow"><button id="startMeasureH">+ Horizontal Distance</button><button id="startMeasureV">+ Vertical Distance</button></div>
+   <div class="btnrow"><button id="startMeasure">+ Point-to-Point Distance</button><button id="clearMeasures">Clear Measurements</button></div>
+   <div class="divider"></div>
+   <div class="section-title">Advanced 2D Inspection</div>
+   <div class="btnrow"><button id="startCoordinate">+ X/Y Coordinate</button><button id="startDiameter">+ Diameter (3 Points)</button></div>
+   <div class="btnrow"><button id="startCenterDistance">+ Center-to-Center</button></div>
+   <div class="section-title">Coordinate Origin</div>
+   <div class="btnrow"><button id="setCoordinateOrigin">Set / Change Origin</button><button id="clearCoordinateOrigin">Clear Origin</button></div>
+   <div class="note" id="originStatus">Origin not set. X/Y measurement can define an origin when starting.</div>
+   <div class="section-title">Measurement Groups · Color Management</div>
+   <div class="btnrow"><button id="addMeasurementGroup">+ Add Group</button></div>
+   <div class="group-color-list" id="groupColorList"><div class="note">No custom groups yet. Add a group to assign its color.</div></div>
+   <div class="note">Choose a color for each Group. Individual measurements can use their Group Color or override it with a Custom Color. Group colors are saved in presets.</div>
+   <div class="note" id="advancedHelp">X/Y: click Origin, then Point (or use the saved Origin). Diameter: click 3 points on the circle edge. Center-to-Center: click the two centers.</div>
+   <div class="note" id="measureHelp">Complete calibration before measuring.</div>
+   <div class="measure-list" id="measureList"><div class="note">No measurements yet.</div></div>
+   <div class="divider"></div>
+   <div class="btnrow"><button id="resetCalibration" class="danger">Reset Calibration</button></div>
+   <div class="note">Measurements use camera-image pixels, not screen zoom. Recalibrate if camera, optical magnification, resolution or imaging setup changes. Calibration alone does not certify measurement accuracy.</div>
+  </div>
+
  </div>
+  <section class="inspection-workspace" id="inspectionWorkspace">
+   <details id="inspectionDataDetails">
+    <summary class="inspection-summary">
+     <span class="inspection-summary-title">Inspection Result Table & Inspection Report</span>
+     <span class="inspection-summary-kpis">
+      <span>Total <b id="compactTotal">0</b></span>
+      <span class="compact-pass">PASS <b id="compactPass">0</b></span>
+      <span class="compact-fail">FAIL <b id="compactFail">0</b></span>
+      <span>Pending <b id="compactPending">0</b></span>
+     </span>
+     <span class="collapse-hint" id="inspectionCollapseHint">Collapse / Expand</span>
+    </summary>
+    <div class="inspection-workspace-content">
+   <div class="section-title">Inspection Result Table</div>
+   <div class="note">Choose a specification type for each measurement: Min & Max, Nominal ± Tolerance, Minimum only, or Maximum only. Limits are inclusive.</div>
+   <div class="table-wrap" id="inspectionTableWrap"><div class="note">No inspection results yet.</div></div>
+   <div class="report-section" id="inspectionReportSection">
+    <div class="section-title">V2.0 · Inspection Report</div>
+    <div class="section-title">Inspection Information</div>
+    <div class="report-grid">
+     <div class="field"><label for="reportPartNo">Part No.</label><input id="reportPartNo" type="text" placeholder="Enter part number"></div>
+     <div class="field"><label for="reportPartName">Part Name</label><input id="reportPartName" type="text" placeholder="Enter part name"></div>
+     <div class="field"><label for="reportLotNo">Lot No.</label><input id="reportLotNo" type="text" placeholder="Enter lot number"></div>
+     <div class="field"><label for="reportInspector">Inspector</label><input id="reportInspector" type="text" placeholder="Inspector name"></div>
+     <div class="field"><label for="reportDate">Inspection Date</label><input id="reportDate" type="date"></div>
+     <div class="field"><label for="reportMachine">Equipment / Microscope</label><input id="reportMachine" type="text" placeholder="USB Microscope"></div>
+    </div>
+    <div class="field"><label for="reportRemarks">Remarks</label><textarea id="reportRemarks" rows="2" style="width:100%;border:1px solid var(--line);border-radius:7px;padding:8px;background:var(--input-bg);color:var(--ink)" placeholder="Optional inspection remarks"></textarea></div>
+    <div class="section-title">Inspection Summary</div>
+    <div class="report-summary" id="reportSummary">
+     <div class="report-kpi"><strong id="kpiTotal">0</strong><span>Total</span></div>
+     <div class="report-kpi"><strong id="kpiPass">0</strong><span>PASS</span></div>
+     <div class="report-kpi"><strong id="kpiFail">0</strong><span>FAIL</span></div>
+     <div class="report-kpi"><strong id="kpiPending">0</strong><span>Pending</span></div>
+    </div>
+    <div class="report-status pending" id="overallReportStatus">Overall Result: PENDING</div>
+    <div class="section-title">Inspection Image</div>
+    <div class="report-actions"><button id="captureReportImage">Capture Current View</button><button id="clearReportImage">Clear Image</button></div>
+    <div class="report-image-wrap" id="reportImageWrap"><span class="note">No inspection image captured yet.</span></div>
+    <div class="section-title">Report History</div>
+    <div class="field"><label for="reportHistorySelect">Saved inspections on this browser</label><select id="reportHistorySelect"><option value="">No saved inspections</option></select></div>
+    <div class="report-actions"><button id="newInspection">New Inspection</button><button id="saveInspection" class="primary">Save Inspection</button><button id="openInspection">Open Selected</button></div>
+    <div class="report-actions"><button id="exportReportPdf">Export PDF / Print</button><button id="exportReportCsv">Export Excel (CSV)</button></div>
+    <div class="note">Inspection records are stored locally in this browser profile. Export PDF opens the print dialog (choose Save as PDF). Excel export creates a UTF-8 CSV file that opens in Excel.</div>
+   </div>
+    </div>
+   </details>
+  </section>
+  <div class="section view-controls">
+   <div class="section-title">View Controls · Zoom / Pan / Rotation</div>
+   <div class="row">
+    <div class="field"><label for="zoomLevel">Zoom <span class="value" id="zoomValue">100%</span></label><input type="range" id="zoomLevel" min="100" max="400" step="10" value="100"></div>
+    <div class="field"><label for="rotationAngle">Rotation <span class="value" id="rotationValue">0°</span></label><input type="range" id="rotationAngle" min="-180" max="180" step="1" value="0"></div>
+   </div>
+   <div class="row">
+    <div class="field"><label for="panX">Pan X <span class="value" id="panXValue">0 px</span></label><input type="range" id="panX" min="-500" max="500" step="1" value="0"></div>
+    <div class="field"><label for="panY">Pan Y ( + = Up ) <span class="value" id="panYValue">0 px</span></label><input type="range" id="panY" min="-500" max="500" step="1" value="0"></div>
+   </div>
+   <div class="btnrow"><label class="check"><input type="checkbox" id="panMode"> Pan Mode (drag image)</label><button id="resetView">Reset View</button></div>
+   <div class="note">Zoom and rotation are centered on the Live View. Positive Pan Y moves the image upward; negative Pan Y moves it downward. Use Pan Mode to drag the image, or adjust Pan X / Pan Y. Snapshot and presets include the current view settings.</div>
+  </div>
+  </div>
 </section>
 <aside class="panel">
  <h2>Reference Tools</h2>
  <div class="controls">
-  <label class="check"><input type="checkbox" id="crossEnabled" checked> Center Crossline</label>
-  <label class="check"><input type="checkbox" id="gridEnabled"> Grid Overlay</label>
-  <div class="field"><label for="gridCount">Grid divisions</label><select id="gridCount"><option>4</option><option selected>8</option><option>10</option><option>16</option><option>20</option></select></div>
   <div class="section">
    <div class="section-title">Add Reference</div>
    <div class="btnrow"><button id="addV">+ Vertical line</button><button id="addH">+ Horizontal line</button></div>
    <div class="btnrow"><button id="addCircle">+ Circle</button><button id="addParallelV">+ Parallel V</button><button id="addParallelH">+ Parallel H</button></div>
-   <div class="row">
-    <div class="field"><label for="parallelCount">Requested line count</label><input id="parallelCount" type="number" min="2" max="20" value="3"><div class="note" id="actualCountPreview">Actual lines to create: 3</div></div>
-    <div class="field"><label for="parallelSpacing">Spacing (px)</label><input id="parallelSpacing" type="number" min="5" max="1000" value="40"></div>
+   <div class="section" style="margin-top:9px">
+    <div class="section-title">Circle Size</div>
+    <div class="row">
+     <div class="field"><label for="circleDiameter">Circle diameter</label><input id="circleDiameter" type="number" min="0.01" step="any" value="100"></div>
+     <div class="field"><label for="circleDiameterUnit">Unit</label><select id="circleDiameterUnit"><option value="px">px</option><option value="mm" disabled>mm</option><option value="µm" disabled>µm</option></select></div>
+    </div>
+    <div class="note" id="circleSizeHelp">Enter the required diameter in pixels. Calibrate the current camera to enable mm / µm.</div>
    </div>
-   <div class="field"><label for="parallelAlignment">Center alignment</label><select id="parallelAlignment"><option value="centerline">Option A · Centerline Included (Default)</option><option value="symmetric">Option B · Symmetric Around Center</option></select></div>
-   <div class="btnrow"><button id="updateParallel">Update Selected Parallel Set</button></div>
-   <div class="note" id="alignmentHelp">Option A includes a line exactly on the center axis. Even requested counts are rounded up to the next odd count so every gap is equal. Your requested value remains unchanged.</div>
-   <div class="note" id="parallelInfo">Spacing is in screen pixels, not calibrated units. If the requested set is wider than the view, spacing is automatically reduced to keep all lines visible.</div>
+   <div class="section">
+    <div class="section-title">Parallel Line Settings</div>
+    <div class="row">
+     <div class="field"><label for="parallelCount">Requested line count</label><input id="parallelCount" type="number" min="2" max="20" value="3"><div class="note" id="actualCountPreview">Actual lines to create: 3</div></div>
+     <div class="field"><label for="parallelSpacing">Spacing (px)</label><input id="parallelSpacing" type="number" min="5" max="1000" value="40"></div>
+    </div>
+    <div class="field"><label for="parallelAlignment">Center alignment</label><select id="parallelAlignment"><option value="centerline">Option A · Centerline Included (Default)</option><option value="symmetric">Option B · Symmetric Around Center</option></select></div>
+    <div class="btnrow"><button id="updateParallel">Update Selected Parallel Set</button></div>
+    <div class="note" id="alignmentHelp">Option A includes a line exactly on the center axis. Even requested counts are rounded up to the next odd count so every gap is equal. Your requested value remains unchanged.</div>
+    <div class="note" id="parallelInfo">Spacing is in screen pixels, not calibrated units. If the requested set is wider than the view, spacing is automatically reduced to keep all lines visible.</div>
+   </div>
   </div>
+
   <div class="section">
-   <div class="section-title">Reference List</div>
+   <div class="section-title">Reference List · Management</div>
    <div class="ref-list" id="refList"><div class="note">No additional references. Add a line or circle above.</div></div>
    <div class="btnrow"><button id="deleteRef" disabled>Delete Selected</button><button class="danger" id="clearRefs">Clear All</button></div>
   </div>
+
   <div class="section">
    <div class="section-title">Selected Reference Style</div>
    <div class="row"><div class="field"><label for="refColor">Color</label><input type="color" id="refColor" value="#ff3333"></div><div class="field"><label for="refWidth">Thickness</label><input type="number" id="refWidth" min="1" max="10" value="2"></div></div>
    <div class="field"><label for="refOpacity">Opacity <span class="value" id="opacityVal">90%</span></label><input type="range" id="refOpacity" min="20" max="100" value="90"></div>
-   <div class="note">Select an item in the list, then change its style. Drag lines or circle centers in the camera view to reposition.</div>
+   <div class="note">Select an item in the list, then change its style. Drag references in the camera view to reposition.</div>
   </div>
+
   <div class="section">
    <div class="section-title">Center Crossline Position</div>
+   <label class="check"><input type="checkbox" id="crossEnabled" checked> Enable Center Crossline</label>
    <div class="field"><label for="xPos">Vertical line X <span class="value" id="xVal">50%</span></label><input id="xPos" type="range" min="0" max="100" value="50"></div>
    <div class="field"><label for="yPos">Horizontal line Y <span class="value" id="yVal">50%</span></label><input id="yPos" type="range" min="0" max="100" value="50"></div>
    <div class="btnrow"><button id="centerBtn">Center Crossline</button><button id="hideBtn">Hide All Overlay</button></div>
   </div>
+
+  <div class="section">
+   <div class="section-title">Grid Overlay</div>
+   <label class="check"><input type="checkbox" id="gridEnabled"> Enable Grid Overlay</label>
+   <div class="field"><label for="gridCount">Grid divisions</label><select id="gridCount"><option>4</option><option selected>8</option><option>10</option><option>16</option><option>20</option></select></div>
+  </div>
+
+  <div class="section">
+   <div class="section-title">Ruler Reference</div>
+   <div class="row">
+    <div class="field"><label for="rulerOrientation">Orientation</label><select id="rulerOrientation"><option value="h">Horizontal</option><option value="v">Vertical</option></select></div>
+    <div class="field"><label for="rulerTicks">Tick interval (px)</label><input id="rulerTicks" type="number" min="5" max="200" value="20"></div>
+   </div>
+   <button id="addRuler">+ Add Ruler</button>
+   <div class="note">Pixel-based scale only. Calibration to mm/µm is not included in V1.2.</div>
+  </div>
+
+  <div class="section">
+   <div class="section-title">Advanced Circle Reference</div>
+   <div class="row">
+    <div class="field"><label for="circleCount">Circle count</label><input id="circleCount" type="number" min="2" max="12" value="3"></div>
+    <div class="field"><label for="circleSpacing">Diameter step (px)</label><input id="circleSpacing" type="number" min="5" max="500" value="30"></div>
+   </div>
+   <button id="addConcentric">+ Add Concentric Circle Set</button>
+   <div class="note">Creates concentric circles with equal diameter increments. Drag the set to reposition.</div>
+  </div>
+
+  <div class="section">
+   <div class="section-title">Angle Reference</div>
+   <div class="row">
+    <div class="field"><label for="angleValue">Angle (degrees)</label><input id="angleValue" type="number" min="0" max="360" value="45"></div>
+    <div class="field"><label for="angleRadius">Arm length (px)</label><input id="angleRadius" type="number" min="20" max="1000" value="120"></div>
+   </div>
+   <div class="btnrow"><button id="addAngle">+ Add Angle</button><button id="updateAngle">Update Selected Angle</button></div>
+   <div class="note" id="angleInfo">Angle is measured clockwise from the right-facing horizontal axis. Drag the vertex to reposition.</div>
+  </div>
+
   <div class="section">
    <div class="section-title">Reference Presets</div>
    <div class="field"><label for="presetSelect">Saved presets in this browser</label><select id="presetSelect"><option value="">No saved presets</option></select></div>
@@ -97,6 +432,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.btnrow{display:flex;gap:7px;flex
    <input type="file" id="presetFile" accept=".json,application/json" hidden>
    <div class="note">Save Current stores the preset in this browser profile (Local Storage), not in a folder. Export JSON File creates a portable file you can share with colleagues; Import JSON File loads a shared preset.</div>
   </div>
+
  </div>
 </aside>
 </main>
@@ -104,34 +440,562 @@ button:disabled{opacity:.45;cursor:not-allowed}.btnrow{display:flex;gap:7px;flex
 <script>
 const $=id=>document.getElementById(id), video=$('video'),canvas=$('overlay'),ctx=canvas.getContext('2d');
 let stream=null,frozen=false,hidden=false,raf=0,refs=[],selectedId=null,nextId=1,drag=null;
+let viewState={zoom:100,panX:0,panY:0,rotation:0};
+let calibration={valid:false,method:'scale',known:1,unit:'mm',pxPerUnit:0,points:[]};
+let calibrationMode=null,pendingPoints=[],measurements=[],nextMeasurementId=1,coordinateOrigin=null,measurementGroups=['Ungrouped'],groupColors={'Ungrouped':'#F2C94C'},editMeasurementId=null,selectedMeasurementId=null;
+let reportImageData=null,currentReportId=null;
 const defaultStyle=()=>({color:'#ff3333',width:2,opacity:90});
 function setStatus(s){$('cameraStatus').textContent='Camera: '+s}
 async function listCameras(){try{const ds=await navigator.mediaDevices.enumerateDevices(),cams=ds.filter(d=>d.kind==='videoinput'),sel=$('cameraSelect'),old=sel.value;sel.innerHTML='';cams.forEach((d,i)=>{let o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||`Camera ${i+1}`;sel.appendChild(o)});if(old&&cams.some(c=>c.deviceId===old))sel.value=old;if(!cams.length)sel.innerHTML='<option value="">No camera detected</option>'}catch(e){}}
-function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;frozen=false;$('freezeBtn').textContent='Freeze Frame';$('stopBtn').disabled=$('freezeBtn').disabled=$('snapshotBtn').disabled=true;$('placeholder').style.display='block';$('resolution').textContent='Resolution: —';setStatus('Stopped');cancelAnimationFrame(raf);draw()}
-async function startCamera(){if(!navigator.mediaDevices?.getUserMedia){alert('Camera access is unavailable. Use Chrome/Edge with HTTPS or localhost.');return}try{stopCamera();let deviceId=$('cameraSelect').value,r=$('resolutionSelect').value,vc={...(deviceId?{deviceId:{exact:deviceId}}:{})};if(r!=='default'){let [w,h]=r.split('x').map(Number);vc.width={ideal:w};vc.height={ideal:h}}stream=await navigator.mediaDevices.getUserMedia({video:vc,audio:false});video.srcObject=stream;await video.play();$('placeholder').style.display='none';$('stopBtn').disabled=$('freezeBtn').disabled=$('snapshotBtn').disabled=false;let s=stream.getVideoTracks()[0].getSettings();$('resolution').textContent=`Resolution: ${s.width||'—'} × ${s.height||'—'}`;setStatus(stream.getVideoTracks()[0].label||'Connected');await listCameras();loop()}catch(e){setStatus('Connection failed');alert('Unable to start camera: '+e.message+'\nClose other apps using the camera and check browser permission.')}}
-function resize(){let r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0)}
+function applyViewTransform(){
+ const t=`translate(${viewState.panX}px, ${-viewState.panY}px) scale(${viewState.zoom/100}) rotate(${viewState.rotation}deg)`;
+ video.style.transform=t;canvas.style.transform=t;
+ $('zoomValue').textContent=`${viewState.zoom}%`;$('rotationValue').textContent=`${viewState.rotation}°`;
+ $('panXValue').textContent=`${viewState.panX} px`;$('panYValue').textContent=`${viewState.panY} px`;
+ $('viewer').classList.toggle('pan-active',$('panMode').checked);draw();
+}
+function setViewFromControls(){viewState={zoom:+$('zoomLevel').value,panX:+$('panX').value,panY:+$('panY').value,rotation:+$('rotationAngle').value};applyViewTransform()}
+function resetView(){viewState={zoom:100,panX:0,panY:0,rotation:0};$('zoomLevel').value=100;$('panX').value=0;$('panY').value=0;$('rotationAngle').value=0;applyViewTransform()}
+function viewPointFromPointer(e){
+ const r=$('viewer').getBoundingClientRect(),w=$('viewer').clientWidth,h=$('viewer').clientHeight;
+ const sx=e.clientX-r.left-w/2-viewState.panX,sy=e.clientY-r.top-h/2+viewState.panY,sc=viewState.zoom/100,rad=-viewState.rotation*Math.PI/180;
+ return{x:((sx*Math.cos(rad)-sy*Math.sin(rad))/sc+w/2)/w,y:((sx*Math.sin(rad)+sy*Math.cos(rad))/sc+h/2)/h};
+}
+function applySnapshotTransform(c,w,h){
+ const vw=$('viewer').clientWidth||w,vh=$('viewer').clientHeight||h;
+ c.translate(w/2,h/2);c.translate(viewState.panX*w/vw,-viewState.panY*h/vh);c.rotate(viewState.rotation*Math.PI/180);c.scale(viewState.zoom/100,viewState.zoom/100);c.translate(-w/2,-h/2);
+}
+function imageDisplayGeometry(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,iw=video.videoWidth||w,ih=video.videoHeight||h;
+ const ar=iw/ih,boxAR=w/h;let fw,fh,ox,oy;
+ if(boxAR>ar){fh=h;fw=h*ar;ox=(w-fw)/2;oy=0}else{fw=w;fh=w/ar;ox=0;oy=(h-fh)/2}
+ return {w,h,iw,ih,fw,fh,ox,oy,scale:fw/iw};
+}
+function imagePointFromNormalized(p){
+ const g=imageDisplayGeometry();
+ return{x:(p.x*g.w-g.ox)*g.iw/g.fw,y:(p.y*g.h-g.oy)*g.ih/g.fh};
+}
+function normalizedPointFromImagePixels(p){
+ const g=imageDisplayGeometry();
+ return{x:(g.ox+p.x*g.scale)/g.w,y:(g.oy+p.y*g.scale)/g.h};
+}
+function imageDistance(a,b){const p=imagePointFromNormalized(a),q=imagePointFromNormalized(b);return Math.hypot(q.x-p.x,q.y-p.y)}
+function formatMeasure(v,u){return `${v.toFixed(v>=10?3:4)} ${u}`}
+function calibrationSetupMatches(){
+ return !!(calibration.valid && !!video.videoWidth && !!video.videoHeight &&
+ calibration.cameraId===$('cameraSelect').value &&
+ calibration.preferredResolution===$('resolutionSelect').value &&
+ calibration.sourceWidth===video.videoWidth && calibration.sourceHeight===video.videoHeight);
+}
+function refreshCalibrationValidity(){
+ if(calibration.valid && !calibrationSetupMatches()){
+  $('calStatus').textContent='⚠ Calibration outdated · Camera / Resolution changed';
+  $('calStatus').classList.remove('active');
+  $('calStatus').classList.add('warning');
+  $('calFactor').textContent='Recalibration required before further measurements.';
+  updateCircleSizeUnits();
+ }else{
+  $('calStatus').classList.remove('warning');
+  updateCalibrationUI();
+ }
+}
+function updateCalibrationUI(){
+ updateCircleSizeUnits();
+ const status=$('calStatus');
+ status.classList.remove('warning');
+ if(calibration.valid && !calibrationSetupMatches()){status.textContent='Calibration outdated · setup changed';status.classList.remove('active');$('calFactor').textContent='Recalibration required: camera or resolution changed'}
+ else if(calibration.valid){status.textContent=`Calibrated · ${calibration.method==='scale'?'Calibration Scale':'Master Sample'}`;status.classList.add('active');$('calFactor').textContent=`Calibration factor: ${calibration.pxPerUnit.toFixed(4)} px/${calibration.unit} · ${(1/calibration.pxPerUnit).toFixed(6)} ${calibration.unit}/px`}
+ else{status.textContent=calibrationMode==='calibrate'?`Select calibration point ${pendingPoints.length+1} of 2`:'Not Calibrated';status.classList.remove('active');$('calFactor').textContent='Calibration factor: —'}
+ $('measureHelp').textContent=calibrationSetupMatches()?'Choose Horizontal, Vertical or Point-to-Point, then click two points on the image.':'Complete or repeat calibration for the current camera and resolution.';
+}
+function setCalibrationMode(mode){if(!mode&&editMeasurementId!==null)editMeasurementId=null;calibrationMode=mode;pendingPoints=[];$('viewer').classList.toggle('calibration-mode',mode==='calibrate');$('viewer').classList.toggle('measure-mode',!!mode&&mode.startsWith('measure'));updateCalibrationUI();draw()}
+function finishCalibration(){
+ const known=Number($('calKnown').value),unit=$('calUnit').value;
+ if(!(known>0)||pendingPoints.length!==2){alert('Enter a valid known distance and select two points.');return}
+ const px=imageDistance(pendingPoints[0],pendingPoints[1]);if(!(px>0)){alert('Select two different points.');return}
+ calibration={valid:true,method:$('calMethod').value,known,unit,pxPerUnit:px/known,points:pendingPoints.map(p=>({...p})),cameraId:$('cameraSelect').value,preferredResolution:$('resolutionSelect').value,sourceWidth:video.videoWidth,sourceHeight:video.videoHeight};
+ setCalibrationMode(null);updateCalibrationUI();draw();
+}
+function addInspectionResult(item){
+ if(editMeasurementId!==null){
+  const existing=measurements.find(m=>m.id===editMeasurementId);
+  if(existing){
+   const keep={id:existing.id,name:existing.name,group:existing.group,showAnnotation:existing.showAnnotation,nominal:existing.nominal,tolerance:existing.tolerance};
+   Object.assign(existing,item,keep);
+  }
+  editMeasurementId=null;
+ }else{
+  item.id=nextMeasurementId++;
+  item.name=item.name||`Measurement ${item.id}`;
+  item.group=item.group||'Ungrouped';
+  item.showAnnotation=item.showAnnotation!==false;
+  item.nominal=item.nominal??'';
+  item.tolerance=item.tolerance??'';
+  measurements.push(item);
+ }
+ renderMeasurements();renderInspectionTable();updateOriginStatus();setCalibrationMode(null);draw();
+}
+function addMeasurement(a,b,axis='free'){
+ if(!calibrationSetupMatches()){alert('Please calibrate again for the current camera and resolution.');return}
+ let end={...b};if(axis==='h')end.y=a.y;if(axis==='v')end.x=a.x;
+ const p1=imagePointFromNormalized(a),p2=imagePointFromNormalized(end);
+ const pixels=axis==='h'?Math.abs(p2.x-p1.x):axis==='v'?Math.abs(p2.y-p1.y):Math.hypot(p2.x-p1.x,p2.y-p1.y);
+ if(!(pixels>0)){alert('Please select two different points along the measurement direction.');return}
+ const value=pixels/calibration.pxPerUnit;
+ addInspectionResult({type:axis==='h'?'Horizontal':axis==='v'?'Vertical':'Point-to-Point',a:{...a},b:end,axis,pixels,value,unit:calibration.unit});
+}
+function calculateCircle3(a,b,c){
+ const A=imagePointFromNormalized(a),B=imagePointFromNormalized(b),C=imagePointFromNormalized(c);
+ const d=2*(A.x*(B.y-C.y)+B.x*(C.y-A.y)+C.x*(A.y-B.y));
+ if(Math.abs(d)<1e-6)return null;
+ const aa=A.x*A.x+A.y*A.y,bb=B.x*B.x+B.y*B.y,cc=C.x*C.x+C.y*C.y;
+ const cx=(aa*(B.y-C.y)+bb*(C.y-A.y)+cc*(A.y-B.y))/d;
+ const cy=(aa*(C.x-B.x)+bb*(A.x-C.x)+cc*(B.x-A.x))/d;
+ const r=Math.hypot(A.x-cx,A.y-cy);
+ return {center:{x:cx/(video.videoWidth||1),y:cy/(video.videoHeight||1)},radiusPx:r,diameterPx:2*r};
+}
+function addCoordinateMeasurement(origin,point){
+ const O=imagePointFromNormalized(origin),P=imagePointFromNormalized(point);
+ const dx=(P.x-O.x)/calibration.pxPerUnit,dy=-(P.y-O.y)/calibration.pxPerUnit;
+ const dist=Math.hypot(dx,dy);
+ addInspectionResult({type:'X/Y Coordinate',a:{...origin},b:{...point},origin:{...origin},dx,dy,pixels:Math.hypot(P.x-O.x,P.y-O.y),value:dist,unit:calibration.unit});
+}
+function addDiameterMeasurement(points){
+ const circle=calculateCircle3(points[0],points[1],points[2]);
+ if(!circle){alert('The three selected points are too close to a straight line. Please repeat the measurement.');setCalibrationMode('measure-diameter');return}
+ const value=circle.diameterPx/calibration.pxPerUnit;
+ addInspectionResult({type:'Diameter (3-point circle)',a:{...points[0]},b:{...points[1]},c:{...points[2]},center:circle.center,radiusPx:circle.radiusPx,pixels:circle.diameterPx,value,unit:calibration.unit});
+}
+function addCenterDistance(a,b){
+ const pixels=imageDistance(a,b),value=pixels/calibration.pxPerUnit;
+ if(!(pixels>0)){alert('Select two different center points.');return}
+ addInspectionResult({type:'Center-to-Center',a:{...a},b:{...b},pixels,value,unit:calibration.unit});
+}
+
+function normalizeMeasurementSpec(m){
+ if(m.nominal===undefined||m.nominal===null)m.nominal='';
+ if(m.lsl===undefined||m.lsl===null)m.lsl='';
+ if(m.usl===undefined||m.usl===null)m.usl='';
+ if(m.tolerance===undefined||m.tolerance===null)m.tolerance='';
+ if(!m.specMode){
+  if(m.tolerance!=='')m.specMode='tolerance';
+  else if(m.lsl!==''&&m.usl!=='')m.specMode='range';
+  else if(m.lsl!=='')m.specMode='min';
+  else if(m.usl!=='')m.specMode='max';
+  else m.specMode='range';
+ }
+ // Keep the underlying LSL/USL fields normalized for old reports and exports.
+ const n=Number(m.nominal),t=Math.abs(Number(m.tolerance));
+ if(m.specMode==='tolerance'&&m.nominal!==''&&m.tolerance!==''&&Number.isFinite(n)&&Number.isFinite(t)){
+  m.lsl=n-t;m.usl=n+t;
+ }
+}
+function resultStatus(m){
+ normalizeMeasurementSpec(m);
+ const hasNominal=m.nominal!==''&&Number.isFinite(Number(m.nominal));
+ const deviation=hasNominal&&Number.isFinite(Number(m.value))?Number(m.value)-Number(m.nominal):null;
+ const actual=Number(m.value);
+ if(!Number.isFinite(actual))return {deviation,status:'Set measurement'};
+ if(m.specMode==='tolerance'){
+  const n=Number(m.nominal),t=Number(m.tolerance);
+  if(!hasNominal||m.tolerance===''||!Number.isFinite(t)||t<0)return {deviation,status:'Set limits'};
+  const lo=n-Math.abs(t),hi=n+Math.abs(t);
+  return {deviation,status:actual>=lo&&actual<=hi?'PASS':'FAIL',lsl:lo,usl:hi};
+ }
+ if(m.specMode==='min'){
+  const lo=Number(m.lsl);
+  if(m.lsl===''||!Number.isFinite(lo))return {deviation,status:'Set Min'};
+  return {deviation,status:actual>=lo?'PASS':'FAIL',lsl:lo,usl:null};
+ }
+ if(m.specMode==='max'){
+  const hi=Number(m.usl);
+  if(m.usl===''||!Number.isFinite(hi))return {deviation,status:'Set Max'};
+  return {deviation,status:actual<=hi?'PASS':'FAIL',lsl:null,usl:hi};
+ }
+ const hasL=m.lsl!==''&&Number.isFinite(Number(m.lsl));
+ const hasU=m.usl!==''&&Number.isFinite(Number(m.usl));
+ if(!hasL||!hasU||Number(m.lsl)>Number(m.usl))return {deviation,status:'Set limits'};
+ return {deviation,status:actual>=Number(m.lsl)&&actual<=Number(m.usl)?'PASS':'FAIL',lsl:Number(m.lsl),usl:Number(m.usl)};
+}
+function selectMeasurement(id,{scrollView=false}={}){
+ selectedMeasurementId=id;
+ renderInspectionTable();
+ renderMeasurements();
+ draw();
+ const row=document.querySelector(`#inspectionTableWrap tr[data-measurement-id="${CSS.escape(String(id))}"]`);
+ if(row&&scrollView)row.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function distanceToSegment(px,py,ax,ay,bx,by){
+ const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy;
+ const t=len?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/len)):0;
+ return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));
+}
+function selectMeasurementAt(p){
+ const w=canvas.clientWidth,h=canvas.clientHeight,px=p.x*w,py=p.y*h;
+ let nearest=null,best=18;
+ measurements.forEach((m,i)=>{
+  let d=Infinity;
+  if(m.type==='Diameter (3-point circle)'&&m.center&&m.radiusPx){
+   const center=normalizedPointFromImagePixels({x:m.center.x*(video.videoWidth||1),y:m.center.y*(video.videoHeight||1)});
+   const g=imageDisplayGeometry(),r=m.radiusPx*g.scale;
+   d=Math.abs(Math.hypot(px-center.x*w,py-center.y*h)-r);
+  }else{
+   const a=m.type==='X/Y Coordinate'?m.origin:m.a,b=m.b;
+   if(a&&b)d=distanceToSegment(px,py,a.x*w,a.y*h,b.x*w,b.y*h);
+  }
+  if(d<best){best=d;nearest=m.id||i+1}
+ });
+ if(nearest!==null){selectMeasurement(nearest);return true}
+ return false;
+}
+function renderInspectionTable(){
+ const wrap=$('inspectionTableWrap');if(!wrap)return;wrap.innerHTML='';
+ if(!measurements.length){wrap.innerHTML='<div class="note">No inspection results yet.</div>';updateReportSummary();return}
+ const table=document.createElement('table');table.className='inspection-table';
+ const thead=document.createElement('thead'),hr=document.createElement('tr');
+ ['ID','Name / Type','Group','Actual','Spec Type','Nominal','Min / LSL','Max / USL','± Tol.','Deviation','Status'].forEach(t=>{const th=document.createElement('th');th.textContent=t;hr.append(th)});thead.append(hr);table.append(thead);
+ const body=document.createElement('tbody');
+ measurements.forEach((m,i)=>{
+  normalizeMeasurementSpec(m);
+  const tr=document.createElement('tr');tr.dataset.measurementId=String(m.id||i+1);
+  if(String(m.id||i+1)===String(selectedMeasurementId))tr.classList.add('selected-measurement');
+  tr.addEventListener('click',e=>{
+   if(e.target.closest('input,select,button,textarea,label,a'))return;
+   selectMeasurement(m.id||i+1,{scrollView:false});
+  });
+  const addCell=(text,cls)=>{const td=document.createElement('td');td.textContent=text;if(cls)td.className=cls;tr.append(td);return td};
+  addCell(`M${m.id||i+1}`);addCell(`${m.name||m.type} · ${m.type}`,'result-name');
+  const groupCell=addCell(m.group||'Ungrouped','group-cell');const swatch=document.createElement('span');swatch.className='measure-color-dot';swatch.style.background=measurementColor(m);groupCell.prepend(swatch);
+  addCell(m.type==='X/Y Coordinate'?`X${m.dx.toFixed(3)} Y${m.dy.toFixed(3)}`:formatMeasure(m.value,m.unit),'actual-cell');
+  const modeCell=document.createElement('td'),mode=document.createElement('select');mode.className='spec-input spec-mode';
+  [['range','Min & Max'],['tolerance','Nominal ± Tol.'],['min','Minimum only'],['max','Maximum only']].forEach(([v,label])=>{const o=document.createElement('option');o.value=v;o.textContent=label;mode.append(o)});
+  mode.value=m.specMode;mode.setAttribute('aria-label',`Specification type for ${m.name||m.type}`);
+  mode.addEventListener('change',()=>{m.specMode=mode.value;renderInspectionTable()});modeCell.append(mode);tr.append(modeCell);
+  const addSpec=(key,placeholder,visible)=>{
+   const td=document.createElement('td'),inp=document.createElement('input');inp.type='number';inp.step='any';inp.className='spec-input';inp.placeholder=placeholder;inp.value=m[key]??'';inp.setAttribute('aria-label',`${placeholder} for ${m.name||m.type}`);
+   inp.disabled=!visible;inp.title=visible?placeholder:'Not used in this specification mode';
+   inp.addEventListener('change',()=>{m[key]=inp.value;renderInspectionTable()});
+   if(!visible)td.classList.add('spec-unused');td.append(inp);tr.append(td);
+  };
+  const isTol=m.specMode==='tolerance',isRange=m.specMode==='range',isMin=m.specMode==='min',isMax=m.specMode==='max';
+  addSpec('nominal','Nominal',isTol||isRange);
+  addSpec('lsl','Min / LSL',isMin||isRange);
+  addSpec('usl','Max / USL',isMax||isRange);
+  addSpec('tolerance','± Tol.',isTol);
+  const res=resultStatus(m);
+  addCell(res.deviation===null?'—':`${res.deviation>=0?'+':''}${res.deviation.toFixed(4)} ${m.unit}`);
+  const statusCell=addCell(res.status,res.status==='PASS'?'pass':res.status==='FAIL'?'fail':'pending');statusCell.classList.add('status-cell');
+  body.append(tr);
+ });
+ table.append(body);wrap.append(table);updateReportSummary();
+}
+
+const GROUP_PALETTE=['#3185D8','#20A464','#D69B26','#A66DD4','#E16B78','#16A6A1','#7B8794','#D17A36'];
+function ensureGroupColors(){
+ if(!groupColors||typeof groupColors!=='object')groupColors={'Ungrouped':'#F2C94C'};
+ measurementGroups.forEach((g,i)=>{if(!groupColors[g])groupColors[g]=g==='Ungrouped'?'#F2C94C':GROUP_PALETTE[(i-1)%GROUP_PALETTE.length]});
+ measurements.forEach(m=>{if(m.useCustomColor===undefined)m.useCustomColor=false;if(!m.customColor)m.customColor=groupColors[m.group]||groupColors.Ungrouped});
+}
+function groupColor(group){ensureGroupColors();return groupColors[group]||groupColors.Ungrouped||'#F2C94C'}
+function measurementColor(m,fallback){return m.useCustomColor?(m.customColor||groupColor(m.group)):groupColor(m.group)||fallback}
+function renderGroupColors(){
+ ensureGroupColors();
+ const el=$('groupColorList');if(!el)return;el.innerHTML='';
+ measurementGroups.forEach((g,i)=>{
+  const row=document.createElement('div');row.className='group-color-row';
+  const swatch=document.createElement('span');swatch.className='measure-color-dot';swatch.style.background=groupColor(g);swatch.style.width='12px';swatch.style.height='12px';
+  const name=document.createElement('span');name.className='group-color-name';name.textContent=g;
+  const color=document.createElement('input');color.type='color';color.value=groupColor(g);color.title=`Choose color for ${g}`;color.setAttribute('aria-label',`Color for group ${g}`);
+  color.addEventListener('input',()=>{groupColors[g]=color.value;swatch.style.background=color.value;renderMeasurements();renderInspectionTable();draw()});
+  row.append(swatch,name,color);
+  if(g!=='Ungrouped'){
+   const rename=document.createElement('button');rename.type='button';rename.textContent='Rename';rename.onclick=()=>renameMeasurementGroup(g);row.append(rename);
+   const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete';del.onclick=()=>deleteMeasurementGroup(g);row.append(del);
+  }
+  el.append(row);
+ });
+}
+function renameMeasurementGroup(oldName){
+ const next=prompt('Rename measurement group:',oldName);if(next===null)return;
+ const name=next.trim();if(!name){alert('Group name cannot be empty.');return}
+ if(measurementGroups.includes(name)&&name!==oldName){alert('A group with this name already exists.');return}
+ measurementGroups=measurementGroups.map(g=>g===oldName?name:g);
+ groupColors[name]=groupColors[oldName]||'#8b949e';delete groupColors[oldName];
+ measurements.forEach(m=>{if(m.group===oldName)m.group=name});
+ renderGroupColors();renderMeasurements();renderInspectionTable();draw();
+}
+function deleteMeasurementGroup(name){
+ const count=measurements.filter(m=>m.group===name).length;
+ const message=count?`"${name}" contains ${count} measurement(s). They will be moved to Ungrouped. Delete this group?`:`Delete group "${name}"?`;
+ if(!confirm(message))return;
+ measurements.forEach(m=>{if(m.group===name)m.group='Ungrouped'});
+ measurementGroups=measurementGroups.filter(g=>g!==name);delete groupColors[name];
+ renderGroupColors();renderMeasurements();renderInspectionTable();draw();
+}
+function renderMeasurementColorControls(m,actions){
+ const wrap=document.createElement('div');wrap.className='measure-color-controls';
+ const groupBtn=document.createElement('button');groupBtn.type='button';groupBtn.textContent='Use Group Color';groupBtn.title='Use the selected measurement group color';groupBtn.classList.toggle('active',!m.useCustomColor);
+ groupBtn.onclick=()=>{m.useCustomColor=false;renderMeasurements();renderInspectionTable();draw()};
+ const customBtn=document.createElement('button');customBtn.type='button';customBtn.textContent='Custom Color';customBtn.title='Choose an individual color for this measurement';customBtn.classList.toggle('active',!!m.useCustomColor);
+ customBtn.onclick=()=>{m.useCustomColor=true;if(!m.customColor)m.customColor=groupColor(m.group);renderMeasurements();renderInspectionTable();draw()};
+ const color=document.createElement('input');color.type='color';color.className='measure-color-input';color.value=m.customColor||groupColor(m.group);color.title='Select custom measurement color';color.setAttribute('aria-label',`Custom color for ${m.name}`);color.disabled=!m.useCustomColor;
+ color.addEventListener('input',()=>{m.customColor=color.value;draw();renderInspectionTable()});
+ wrap.append(groupBtn,customBtn,color);actions.append(wrap);
+}
+function renderMeasurements(){
+ ensureGroupColors();renderGroupColors();
+ const el=$('measureList');el.innerHTML='';
+ if(!measurements.length){el.innerHTML='<div class="note">No measurements yet.</div>';return}
+ measurements.forEach((m,i)=>{
+  if(!m.name)m.name=`Measurement ${m.id||i+1}`;
+  if(!m.group)m.group='Ungrouped';
+  if(m.showAnnotation===undefined)m.showAnnotation=true;
+  const d=document.createElement('div');d.className='measure-item'+(String(m.id||i+1)===String(selectedMeasurementId)?' selected-measurement':'');
+  d.addEventListener('click',e=>{if(e.target.closest('button,select,input'))return;selectMeasurement(m.id||i+1,{scrollView:false})});
+  const main=document.createElement('div');main.className='measure-main';
+  const title=document.createElement('span');title.className='measure-title';title.textContent=`M${m.id||i+1} · ${m.name}`;
+  const sub=document.createElement('span');sub.className='measure-sub';sub.textContent=`${m.type} · ${m.type==='X/Y Coordinate'?`X ${m.dx.toFixed(4)} / Y ${m.dy.toFixed(4)} ${m.unit}`:formatMeasure(m.value,m.unit)}`;
+  main.append(title,sub);
+  const actions=document.createElement('div');actions.className='measure-actions';
+  const btn=(label,handler)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=handler;actions.append(b)};
+  const group=document.createElement('select');group.title='Measurement group';group.setAttribute('aria-label',`Group for ${m.name}`);
+  [...new Set(['Ungrouped',...measurementGroups,m.group])].forEach(g=>{const op=document.createElement('option');op.value=g;op.textContent=g;group.append(op)});
+  group.value=m.group;group.onchange=()=>{m.group=group.value;if(!measurementGroups.includes(m.group))measurementGroups.push(m.group);if(!m.useCustomColor)m.customColor=groupColor(m.group);renderGroupColors();renderMeasurements();renderInspectionTable();draw()};actions.append(group);
+  renderMeasurementColorControls(m,actions);
+  btn('Rename',()=>{const v=prompt('Measurement name:',m.name);if(v===null)return;if(!v.trim()){alert('Name cannot be empty.');return}m.name=v.trim();renderMeasurements();renderInspectionTable();draw()});
+  btn(m.showAnnotation?'Label On':'Label Off',()=>{m.showAnnotation=!m.showAnnotation;renderMeasurements();draw()});
+  btn('Edit Points',()=>editMeasurementPoints(m.id));
+  btn('Delete',()=>{if(!confirm(`Delete ${m.name}?`))return;measurements=measurements.filter(x=>x.id!==m.id);renderMeasurements();renderInspectionTable();draw()});
+  d.append(main,actions);el.append(d);
+ });
+}
+function addMeasurementGroup(){
+ const name=prompt('Enter a measurement group name:');if(name===null)return;
+ const clean=name.trim();if(!clean){alert('Group name cannot be empty.');return}
+ if(measurementGroups.includes(clean)){alert('A group with this name already exists.');return}
+ measurementGroups.push(clean);groupColors[clean]=GROUP_PALETTE[(measurementGroups.length-2)%GROUP_PALETTE.length];
+ renderGroupColors();renderMeasurements();renderInspectionTable();
+}
+function updateOriginStatus(){
+ const el=$('originStatus');if(!el)return;
+ el.textContent=coordinateOrigin?`Origin set · X0 / Y0 at (${(coordinateOrigin.x*100).toFixed(1)}%, ${(coordinateOrigin.y*100).toFixed(1)}%)`:'Origin not set. X/Y measurement can define an origin when starting.';
+}
+function editMeasurementPoints(id){
+ const m=measurements.find(x=>x.id===id);if(!m)return;
+ if(!calibrationSetupMatches()){alert('Please calibrate the current camera and resolution before editing measurement points.');return}
+ editMeasurementId=id;
+ const mode=m.type==='Diameter (3-point circle)'?'measure-diameter':m.type==='X/Y Coordinate'?'measure-coordinate':m.type==='Center-to-Center'?'measure-center':m.type==='Horizontal'?'measure-h':m.type==='Vertical'?'measure-v':'measure';
+ $('advancedHelp').textContent=`Editing ${m.name}: select ${mode==='measure-diameter'?'3 points':mode==='measure-coordinate'?'Origin and target': '2 points'} on the Live View. Existing name, group and tolerance will be retained.`;
+ beginMeasurement(mode);
+}
+
+function renderInspectionTableLegacyUnused(){
+ const wrap=$('inspectionTableWrap');if(!wrap)return;wrap.innerHTML='';
+ if(!measurements.length){wrap.innerHTML='<div class="note">No inspection results yet.</div>';return}
+ const table=document.createElement('table');table.className='inspection-table';
+ const thead=document.createElement('thead'),hr=document.createElement('tr');
+ ['ID','Name / Type','Group','Actual','Nominal','± Tol.','Deviation','Status'].forEach(t=>{const th=document.createElement('th');th.textContent=t;hr.append(th)});thead.append(hr);table.append(thead);
+ const body=document.createElement('tbody');
+ measurements.forEach((m,i)=>{
+  const tr=document.createElement('tr');
+  const addCell=(text,cls)=>{const td=document.createElement('td');td.textContent=text;if(cls)td.className=cls;tr.append(td);return td};
+  addCell(`M${m.id||i+1}`);addCell(`${m.name||m.type} · ${m.type}`,'result-name');const groupCell=addCell(m.group||'Ungrouped','group-cell');const swatch=document.createElement('span');swatch.className='measure-color-dot';swatch.style.background=measurementColor(m);groupCell.prepend(swatch);
+  addCell(m.type==='X/Y Coordinate'?`X${m.dx.toFixed(3)} Y${m.dy.toFixed(3)}`:formatMeasure(m.value,m.unit));
+  const nominal=addCell('');const ni=document.createElement('input');ni.type='number';ni.step='any';ni.placeholder='Nominal';ni.value=m.nominal??'';ni.setAttribute('aria-label',`Nominal for measurement ${i+1}`);ni.addEventListener('change',()=>{m.nominal=ni.value;renderInspectionTable()});nominal.append(ni);
+  const tolerance=addCell('');const ti=document.createElement('input');ti.type='number';ti.min='0';ti.step='any';ti.placeholder='± Tol.';ti.value=m.tolerance??'';ti.setAttribute('aria-label',`Tolerance for measurement ${i+1}`);ti.addEventListener('change',()=>{m.tolerance=ti.value;renderInspectionTable()});tolerance.append(ti);
+  const res=resultStatus(m);addCell(res.deviation===null?'—':`${res.deviation>=0?'+':''}${res.deviation.toFixed(4)} ${m.unit}`);
+  addCell(res.status,res.status==='PASS'?'pass':res.status==='FAIL'?'fail':'pending');
+  body.append(tr);
+ });
+ table.append(body);wrap.append(table);
+}
+function drawMeasurementLine(c,a,b,w,h,label,color){
+ const x1=a.x*w,y1=a.y*h,x2=b.x*w,y2=b.y*h;c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=2;c.setLineDash([6,4]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);
+ [[x1,y1],[x2,y2]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill()});
+ if(label){c.font='bold 13px Segoe UI, Arial';c.fillText(label,(x1+x2)/2+7,(y1+y2)/2-7)}c.restore();
+}
+function drawCalibrationOverlays(c,w,h){
+ if(calibration.points?.length===2)drawMeasurementLine(c,calibration.points[0],calibration.points[1],w,h,`CAL ${calibration.known} ${calibration.unit}`,'#55e6a5');
+ measurements.forEach((m,i)=>{
+  const isSelected=String(m.id||i+1)===String(selectedMeasurementId);
+  const tag=m.showAnnotation===false?'':`M${m.id||i+1} ${m.name||m.type}`;
+  if(isSelected){
+   c.save();c.strokeStyle='#00D7FF';c.fillStyle='#00D7FF';c.lineWidth=5;c.globalAlpha=.95;c.shadowColor='#00D7FF';c.shadowBlur=12;
+   if(m.type==='Diameter (3-point circle)'&&m.center&&m.radiusPx){
+    const cc=normalizedPointFromImagePixels({x:m.center.x*(video.videoWidth||1),y:m.center.y*(video.videoHeight||1)}),gg=imageDisplayGeometry();
+    c.beginPath();c.arc(cc.x*w,cc.y*h,m.radiusPx*gg.scale,0,Math.PI*2);c.stroke();
+   }else{
+    const aa=m.type==='X/Y Coordinate'?m.origin:m.a,bb=m.b;
+    if(aa&&bb){c.beginPath();c.moveTo(aa.x*w,aa.y*h);c.lineTo(bb.x*w,bb.y*h);c.stroke();[aa,bb].forEach(q=>{c.beginPath();c.arc(q.x*w,q.y*h,6,0,Math.PI*2);c.fill()})}
+   }
+   c.restore();
+  }
+  if(m.type==='Diameter (3-point circle)'&&m.center&&m.radiusPx){
+   const center=normalizedPointFromImagePixels({x:m.center.x*(video.videoWidth||1),y:m.center.y*(video.videoHeight||1)});
+   const g=imageDisplayGeometry(),x=center.x*w,y=center.y*h,r=m.radiusPx*g.scale;
+   const color=measurementColor(m,'#65d8ff');c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=2;c.setLineDash([6,4]);c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();c.setLineDash([]);c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill();
+   if(tag){c.font='bold 13px Segoe UI';c.fillText(`${tag} · D ${formatMeasure(m.value,m.unit)}`,x+r+5,y)}c.restore();
+  }else if(m.type==='X/Y Coordinate'){
+   const color=measurementColor(m,'#ff8c42');const x=m.origin.x*w,y=m.origin.y*h;c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=2;c.beginPath();c.moveTo(x-9,y);c.lineTo(x+9,y);c.moveTo(x,y-9);c.lineTo(x,y+9);c.stroke();c.restore();
+   drawMeasurementLine(c,m.origin,m.b,w,h,tag?`${tag} · X ${m.dx.toFixed(3)} / Y ${m.dy.toFixed(3)} ${m.unit}`:'',color);
+  }else{
+   drawMeasurementLine(c,m.a,m.b,w,h,tag?`${tag} · ${formatMeasure(m.value,m.unit)}`:'',measurementColor(m,'#ffe36e'));
+  }
+ });
+ pendingPoints.forEach((p,i)=>{c.save();c.fillStyle='#ffe36e';c.beginPath();c.arc(p.x*w,p.y*h,5,0,Math.PI*2);c.fill();c.font='bold 12px Segoe UI';c.fillText(`P${i+1}`,p.x*w+8,p.y*h-8);c.restore()});
+ if(coordinateOrigin){c.save();c.strokeStyle='#ff8c42';c.lineWidth=2;c.beginPath();c.arc(coordinateOrigin.x*w,coordinateOrigin.y*h,7,0,Math.PI*2);c.moveTo(coordinateOrigin.x*w-12,coordinateOrigin.y*h);c.lineTo(coordinateOrigin.x*w+12,coordinateOrigin.y*h);c.moveTo(coordinateOrigin.x*w,coordinateOrigin.y*h-12);c.lineTo(coordinateOrigin.x*w,coordinateOrigin.y*h+12);c.stroke();c.font='bold 12px Segoe UI';c.fillText('ORIGIN',coordinateOrigin.x*w+10,coordinateOrigin.y*h-10);c.restore()}
+}
+function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;frozen=false;$('freezeBtn').textContent='Freeze Frame';$('stopBtn').disabled=$('freezeBtn').disabled=$('snapshotBtn').disabled=true;$('placeholder').style.display='block';$('resolution').textContent='Resolution: —';setStatus('Stopped');cancelAnimationFrame(raf);if(typeof refreshCalibrationValidity==='function')refreshCalibrationValidity();draw()}
+async function startCamera(){if(!navigator.mediaDevices?.getUserMedia){alert('Camera access is unavailable. Use Chrome/Edge with HTTPS or localhost.');return}try{stopCamera();let deviceId=$('cameraSelect').value,r=$('resolutionSelect').value,vc={...(deviceId?{deviceId:{exact:deviceId}}:{})};if(r!=='default'){let [w,h]=r.split('x').map(Number);vc.width={ideal:w};vc.height={ideal:h}}stream=await navigator.mediaDevices.getUserMedia({video:vc,audio:false});video.srcObject=stream;await video.play();$('placeholder').style.display='none';$('stopBtn').disabled=$('freezeBtn').disabled=$('snapshotBtn').disabled=false;let s=stream.getVideoTracks()[0].getSettings();$('resolution').textContent=`Resolution: ${s.width||'—'} × ${s.height||'—'}`;setStatus(stream.getVideoTracks()[0].label||'Connected');await listCameras();refreshCalibrationValidity();loop()}catch(e){setStatus('Connection failed');alert('Unable to start camera: '+e.message+'\nClose other apps using the camera and check browser permission.')}}
+function resize(){let w=canvas.clientWidth,h=canvas.clientHeight,d=window.devicePixelRatio||1;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
 function drawLine(x1,y1,x2,y2,style){ctx.save();ctx.strokeStyle=style.color;ctx.lineWidth=style.width;ctx.globalAlpha=style.opacity/100;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore()}
+function drawReference(c,o,w,h){
+ c.save();c.strokeStyle=o.color;c.fillStyle=o.color;c.lineWidth=o.width;c.globalAlpha=o.opacity/100;
+ if(o.type==='v'){c.beginPath();c.moveTo(o.x*w,0);c.lineTo(o.x*w,h);c.stroke()}
+ else if(o.type==='h'){c.beginPath();c.moveTo(0,o.y*h);c.lineTo(w,o.y*h);c.stroke()}
+ else if(o.type==='circle'||o.type==='concentric'){c.beginPath();c.arc(o.x*w,o.y*h,o.r*Math.min(w,h),0,Math.PI*2);c.stroke()}
+ else if(o.type==='angle'){
+  let cx=o.x*w,cy=o.y*h,rad=o.r*Math.min(w,h),a=(o.angle||0)*Math.PI/180;
+  c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+rad,cy);c.moveTo(cx,cy);c.lineTo(cx+rad*Math.cos(a),cy+rad*Math.sin(a));c.stroke();
+  c.beginPath();c.arc(cx,cy,Math.min(30,rad*.35),0,a,false);c.stroke();
+  c.font='12px Segoe UI, Arial';c.fillText(`${Math.round(o.angle||0)}°`,cx+8,cy-10);
+  c.beginPath();c.arc(cx,cy,3,0,Math.PI*2);c.fill();
+ }
+ else if(o.type==='ruler'){
+  let interval=Math.max(5,o.tickInterval||20),major=interval*5;
+  c.font='10px Segoe UI, Arial';
+  if(o.orientation==='h'){
+   let y=o.y*h;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();
+   for(let x=0;x<=w;x+=interval){let isMajor=Math.round(x/interval)%5===0,len=isMajor?13:6;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-len);c.stroke();if(isMajor)c.fillText(`${Math.round(x)}`,x+2,y-len-3)}
+  }else{
+   let x=o.x*w;c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();
+   for(let y=0;y<=h;y+=interval){let isMajor=Math.round(y/interval)%5===0,len=isMajor?13:6;c.beginPath();c.moveTo(x,y);c.lineTo(x+len,y);c.stroke();if(isMajor)c.fillText(`${Math.round(y)}`,x+len+2,y-2)}
+  }
+ }
+ c.restore();
+}
 function draw(){let w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);if(hidden)return;
  if($('gridEnabled').checked){let n=+$('gridCount').value;for(let i=1;i<n;i++){drawLine(w*i/n,0,w*i/n,h,{color:'#ffffff',width:1,opacity:28});drawLine(0,h*i/n,w,h*i/n,{color:'#ffffff',width:1,opacity:28})}}
  if($('crossEnabled').checked){let x=w*+$('xPos').value/100,y=h*+$('yPos').value/100,s={color:'#ff3333',width:2,opacity:90};drawLine(x,0,x,h,s);drawLine(0,y,w,y,s);ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.stroke();ctx.restore()}
- refs.forEach(o=>{if(o.type==='v')drawLine(o.x*w,0,o.x*w,h,o);else if(o.type==='h')drawLine(0,o.y*h,w,o.y*h,o);else if(o.type==='circle'){ctx.save();ctx.strokeStyle=o.color;ctx.lineWidth=o.width;ctx.globalAlpha=o.opacity/100;ctx.beginPath();ctx.arc(o.x*w,o.y*h,o.r*Math.min(w,h),0,Math.PI*2);ctx.stroke();ctx.restore()}});
+ refs.forEach(o=>{if(o.visible!==false)drawReference(ctx,o,w,h)});
+ drawCalibrationOverlays(ctx,w,h);
 }
 function loop(){resize();draw();if(stream&&!frozen)raf=requestAnimationFrame(loop)}
 function updateLabels(){$('xVal').textContent=$('xPos').value+'%';$('yVal').textContent=$('yPos').value+'%';$('opacityVal').textContent=$('refOpacity').value+'%';draw()}
-function renderList(){let el=$('refList');el.innerHTML='';if(!refs.length){el.innerHTML='<div class="note">No additional references. Add a line or circle above.</div>'}refs.forEach(o=>{let d=document.createElement('div');d.className='ref-item'+(o.id===selectedId?' active':'');let dot=document.createElement('i');dot.className='dot';dot.style.background=o.color;let name=document.createElement('span');name.textContent=o.name;let pos=document.createElement('span');pos.className='value';pos.textContent=o.type==='v'?Math.round(o.x*100)+'%':o.type==='h'?Math.round(o.y*100)+'%':Math.round(o.r*100)+'%';d.append(dot,name,pos);d.onclick=()=>selectRef(o.id);el.append(d)});$('deleteRef').disabled=!selectedId;let o=refs.find(x=>x.id===selectedId);if(o){$('refColor').value=o.color;$('refWidth').value=o.width;$('refOpacity').value=o.opacity}else{$('refColor').value='#ff3333';$('refWidth').value=2;$('refOpacity').value=90}updateLabels()}
+function renderList(){
+ let el=$('refList');el.innerHTML='';
+ if(!refs.length){el.innerHTML='<div class="note">No additional references. Add a line or circle above.</div>'}
+ refs.forEach(o=>{
+  if(o.visible===undefined)o.visible=true;
+  if(o.locked===undefined)o.locked=false;
+  let d=document.createElement('div');d.className='ref-item'+(o.id===selectedId?' active':'')+(o.visible===false?' ref-hidden':'')+(o.locked?' ref-locked':'');
+  let dot=document.createElement('i');dot.className='dot';dot.style.background=o.color;dot.style.opacity=o.visible===false?'.3':'1';
+  let name=document.createElement('span');name.className='ref-name';name.textContent=o.name;
+  let pos=document.createElement('span');pos.className='value';pos.textContent=o.type==='v'?Math.round(o.x*100)+'%':o.type==='h'?Math.round(o.y*100)+'%':o.type==='angle'?`${Math.round(o.angle)}°`:o.type==='ruler'?(o.orientation==='h'?'H ruler':'V ruler'):Math.round(o.r*100)+'%';
+  let actions=document.createElement('div');actions.className='ref-actions';
+  const action=(label,title,handler,active=false)=>{let b=document.createElement('button');b.type='button';b.className='ref-action'+(active?' active':'');b.textContent=label;b.title=title;b.setAttribute('aria-label',title);b.onclick=e=>{e.stopPropagation();handler()};actions.append(b)};
+  action(o.visible===false?'Show':'Hide',o.visible===false?'Show reference':'Hide reference',()=>{o.visible=o.visible===false?true:false;renderList();draw()},o.visible!==false);
+  action(o.locked?'Unlock':'Lock',o.locked?'Unlock reference':'Lock reference',()=>{o.locked=!o.locked;renderList();draw()},o.locked);
+  action('Rename','Rename reference',()=>renameReference(o.id));
+  d.append(dot,name,pos,actions);d.onclick=()=>selectRef(o.id);el.append(d);
+ });
+ $('deleteRef').disabled=!selectedId;
+ let o=refs.find(x=>x.id===selectedId);
+ if(o){$('refColor').value=o.color;$('refWidth').value=o.width;$('refOpacity').value=o.opacity}
+ else{$('refColor').value='#ff3333';$('refWidth').value=2;$('refOpacity').value=90}
+ updateLabels();
+}
+function renameReference(id){
+ const o=refs.find(x=>x.id===id);if(!o)return;
+ const next=prompt('Enter a new reference name:',o.name);
+ if(next===null)return;
+ const name=next.trim();if(!name){alert('Reference name cannot be empty.');return}
+ o.name=name;selectedId=id;renderList();draw();
+}
 function selectRef(id){
  selectedId=id;
  let o=refs.find(x=>x.id===id);
  selectedParallelGroup=o?.groupId||null;
  if(o?.groupId){
-  $('parallelCount').value=o.requestedCount||o.groupCount||refs.filter(x=>x.groupId===o.groupId).length;
-  $('parallelSpacing').value=Math.round(o.groupSpacing||40);
-  $('parallelAlignment').value=o.alignmentMode||'symmetric';
-  $('parallelAlignment').dispatchEvent(new Event('change'));
+  if(o.groupType==='v'||o.groupType==='h'){
+   $('parallelCount').value=o.requestedCount||o.groupCount||refs.filter(x=>x.groupId===o.groupId).length;
+   $('parallelSpacing').value=Math.round(o.groupSpacing||40);
+   $('parallelAlignment').value=o.alignmentMode||'symmetric';
+   $('parallelAlignment').dispatchEvent(new Event('change'));
+  }else if(o.groupType==='concentric'){
+   $('circleCount').value=o.groupCount||refs.filter(x=>x.groupId===o.groupId).length;
+   $('circleSpacing').value=Math.round((o.circleStep||.05)*2);
+  }
  }
+ if(o?.type==='angle'){$('angleValue').value=Math.round(o.angle||0);$('angleRadius').value=Math.round((o.r||.2)*Math.min(canvas.clientWidth||900,canvas.clientHeight||500))}
+ if(o?.type==='ruler'){$('rulerOrientation').value=o.orientation||'h';$('rulerTicks').value=o.tickInterval||20}
  renderList();
 }
-function addRef(type,name,extra={}){let o={id:'r'+nextId++,type,name,...defaultStyle(),x:.5,y:.5,r:.2,...extra};refs.push(o);selectedId=o.id;renderList();draw()}
+function updateCircleSizeUnits(){
+ const select=$('circleDiameterUnit'),help=$('circleSizeHelp');
+ const calibrated=calibrationSetupMatches();
+ [...select.options].forEach(opt=>{if(opt.value==='px')opt.disabled=false;else opt.disabled=!calibrated});
+ if(!calibrated&&select.value!=='px')select.value='px';
+ if(calibrated){
+  const unit=calibration.unit;
+  select.value=unit;
+  help.textContent=`Calibrated for this camera: enter circle diameter in ${unit}, or choose px.`;
+ }else{
+  select.value='px';
+  help.textContent=calibration.valid
+   ?'Calibration is outdated for the current camera / resolution. Recalibrate to use mm / µm; px remains available.'
+   :'Enter the required diameter in pixels. Calibrate the current camera to enable mm / µm.';
+ }
+}
+function getCircleDiameterPixels(){
+ const value=Number($('circleDiameter').value),unit=$('circleDiameterUnit').value;
+ if(!(value>0)||!Number.isFinite(value)){alert('Enter a circle diameter greater than zero.');return null}
+ if(unit==='px')return value;
+ if(!calibrationSetupMatches()){alert('Please calibrate the current camera and resolution before creating a circle in mm / µm.');updateCircleSizeUnits();return null}
+ let inCalibrationUnit=value;
+ if(unit==='mm'&&calibration.unit==='µm')inCalibrationUnit=value*1000;
+ else if(unit==='µm'&&calibration.unit==='mm')inCalibrationUnit=value/1000;
+ return inCalibrationUnit*calibration.pxPerUnit;
+}
+function addSizedCircle(){
+ const diameterPx=getCircleDiameterPixels();if(!(diameterPx>0))return;
+ const minDim=Math.max(1,Math.min(canvas.clientWidth||900,canvas.clientHeight||500));
+ // Calibration and measurement are in source-image pixels. The overlay is drawn
+ // in CSS/display pixels, so apply the same fit scale used to render the camera image.
+ const geometry=imageDisplayGeometry();
+ const displayScale=geometry.scale||1;
+ const displayDiameterPx=diameterPx*displayScale;
+ const radiusDisplayPx=displayDiameterPx/2;
+ if(radiusDisplayPx>minDim*.48){alert(`The requested circle diameter (${diameterPx.toFixed(1)} image px; ${displayDiameterPx.toFixed(1)} display px) is larger than the Live View can display. Reduce the diameter.`);return}
+ const unit=$('circleDiameterUnit').value;
+ const requested=Number($('circleDiameter').value);
+ addRef('circle','Circle reference',{r:radiusDisplayPx/minDim,diameterPx,displayDiameterPx,displayScale,requestedDiameter:requested,diameterUnit:unit,calibrationPxPerUnit:unit==='px'?null:calibration.pxPerUnit});
+}
+function addRef(type,name,extra={}){let o={id:'r'+nextId++,type,name,visible:true,locked:false,...defaultStyle(),x:.5,y:.5,r:.2,...extra};refs.push(o);selectedId=o.id;renderList();draw()}
+function addConcentricSet(){
+ let count=Math.max(2,Math.min(12,Math.round(+$('circleCount').value||3))),requestedStep=Math.max(5,+$('circleSpacing').value||30),gid='c'+nextGroupId++;
+ let minDim=Math.min(canvas.clientWidth||900,canvas.clientHeight||500),maxR=minDim*.44,step=Math.min(requestedStep,maxR/count);
+ for(let i=1;i<=count;i++){let radius=(step*i)/minDim;refs.push({id:'r'+nextId++,type:'concentric',name:`Concentric Set ${gid} · Circle ${i}`,visible:true,locked:false,...defaultStyle(),x:.5,y:.5,r:radius,groupId:gid,groupType:'concentric',groupIndex:i-1,groupCount:count,circleStep:step})}
+ $('angleInfo').textContent=`Created ${count} concentric circles · Diameter step ${(step*2).toFixed(1)} px${step<requestedStep?' (reduced to fit the view)':''}.`;
+ selectedId=refs.find(o=>o.groupId===gid).id;selectedParallelGroup=gid;renderList();draw();
+}
+function addAngleRef(){
+ let angle=Math.max(0,Math.min(360,+$('angleValue').value||0)),radius=Math.max(20,+$('angleRadius').value||120);
+ addRef('angle','Angle Reference',{angle,r:radius/Math.max(1,Math.min(canvas.clientWidth||900,canvas.clientHeight||500))});
+ $('angleInfo').textContent=`Created angle: ${angle}°. Select it and use Update Selected Angle to change the value.`;
+}
+function updateSelectedAngle(){
+ let o=refs.find(x=>x.id===selectedId&&x.type==='angle');if(!o){alert('Select an Angle Reference in the Reference List first.');return}
+ o.angle=Math.max(0,Math.min(360,+$('angleValue').value||0));
+ let px=Math.max(20,+$('angleRadius').value||120);o.r=px/Math.max(1,Math.min(canvas.clientWidth||900,canvas.clientHeight||500));
+ $('angleInfo').textContent=`Selected angle updated: ${o.angle}°.`;
+ renderList();draw();
+}
+function addRulerRef(){
+ let orientation=$('rulerOrientation').value,interval=Math.max(5,+$('rulerTicks').value||20);
+ addRef('ruler',`${orientation==='h'?'Horizontal':'Vertical'} Ruler`,{orientation,tickInterval:interval,x:.5,y:.5});
+}
+
 let nextGroupId=1,selectedParallelGroup=null;
 function getParallelCounts(){
  let requested=Math.max(2,Math.min(20,Math.round(+$('parallelCount').value||3)));
@@ -189,7 +1053,7 @@ $('parallelAlignment').addEventListener('change',()=>{
  :'Option B distributes the requested number of lines symmetrically around the center axis. With an even count, the center axis falls halfway between the two middle lines.';
  updateCountPreview();
 });
-$('addV').onclick=()=>addRef('v','Vertical line');$('addH').onclick=()=>addRef('h','Horizontal line');$('addCircle').onclick=()=>addRef('circle','Circle reference');$('addParallelV').onclick=()=>addParallel('v');$('addParallelH').onclick=()=>addParallel('h');$('updateParallel').onclick=updateParallelSet;
+$('addConcentric').onclick=addConcentricSet;$('addAngle').onclick=addAngleRef;$('updateAngle').onclick=updateSelectedAngle;$('addRuler').onclick=addRulerRef;$('addV').onclick=()=>addRef('v','Vertical line');$('addH').onclick=()=>addRef('h','Horizontal line');$('addCircle').onclick=addSizedCircle;$('addParallelV').onclick=()=>addParallel('v');$('addParallelH').onclick=()=>addParallel('h');$('updateParallel').onclick=updateParallelSet;
 $('deleteRef').onclick=()=>{refs=refs.filter(o=>o.id!==selectedId);selectedId=null;renderList();draw()};$('clearRefs').onclick=()=>{refs=[];selectedId=null;renderList();draw()};
 ['crossEnabled','gridEnabled','gridCount','xPos','yPos'].forEach(id=>$(id).addEventListener('input',updateLabels));
 $('refColor').oninput=()=>{let o=refs.find(x=>x.id===selectedId);if(o){(o.groupId?refs.filter(x=>x.groupId===o.groupId):[o]).forEach(x=>x.color=$('refColor').value);renderList();draw()}};
@@ -199,25 +1063,230 @@ $('centerBtn').onclick=()=>{$('xPos').value=50;$('yPos').value=50;updateLabels()
 $('hideBtn').onclick=()=>{hidden=!hidden;$('hideBtn').textContent=hidden?'Show All Overlay':'Hide All Overlay';draw()};
 $('startBtn').onclick=startCamera;$('stopBtn').onclick=stopCamera;
 $('freezeBtn').onclick=async()=>{frozen=!frozen;if(frozen){video.pause();cancelAnimationFrame(raf);$('freezeBtn').textContent='Resume Live';setStatus('Frozen')}else{try{await video.play();$('freezeBtn').textContent='Freeze Frame';setStatus(stream?.getVideoTracks()[0]?.label||'Connected');loop()}catch(e){frozen=true;$('freezeBtn').textContent='Resume Live';alert('Unable to resume camera: '+e.message)}}};
-$('snapshotBtn').onclick=()=>{let w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;let out=document.createElement('canvas');out.width=w;out.height=h;let c=out.getContext('2d');c.drawImage(video,0,0,w,h);let temp=canvas,scaleX=w/temp.clientWidth,scaleY=h/temp.clientHeight;c.save();c.scale(scaleX,scaleY);let old=ctx; // Render current overlay at capture resolution via equivalent transform.
- if(!hidden){if($('gridEnabled').checked){let n=+$('gridCount').value;for(let i=1;i<n;i++){drawOn(c,temp.clientWidth*i/n,0,temp.clientWidth*i/n,temp.clientHeight,'#ffffff',1,28);drawOn(c,0,temp.clientHeight*i/n,temp.clientWidth,temp.clientHeight*i/n,'#ffffff',1,28)}}if($('crossEnabled').checked){let x=temp.clientWidth*+$('xPos').value/100,y=temp.clientHeight*+$('yPos').value/100;drawOn(c,x,0,x,temp.clientHeight,'#ff3333',2,90);drawOn(c,0,y,temp.clientWidth,y,'#ff3333',2,90)}refs.forEach(o=>{if(o.type==='v')drawOn(c,o.x*temp.clientWidth,0,o.x*temp.clientWidth,temp.clientHeight,o.color,o.width,o.opacity);else if(o.type==='h')drawOn(c,0,o.y*temp.clientHeight,temp.clientWidth,o.y*temp.clientHeight,o.color,o.width,o.opacity);else{c.save();c.strokeStyle=o.color;c.lineWidth=o.width;c.globalAlpha=o.opacity/100;c.beginPath();c.arc(o.x*temp.clientWidth,o.y*temp.clientHeight,o.r*Math.min(temp.clientWidth,temp.clientHeight),0,Math.PI*2);c.stroke();c.restore()}})}c.restore();let a=document.createElement('a');a.download='microscope-v1.1-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';a.href=out.toDataURL('image/png');a.click()};
+$('snapshotBtn').onclick=()=>{
+ const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;
+ const out=document.createElement('canvas');out.width=w;out.height=h;const c=out.getContext('2d');
+ c.save();applySnapshotTransform(c,w,h);c.drawImage(video,0,0,w,h);
+ const tw=canvas.clientWidth,th=canvas.clientHeight;c.save();c.scale(w/tw,h/th);
+ if(!hidden){
+  if($('gridEnabled').checked){let n=+$('gridCount').value;for(let i=1;i<n;i++){drawOn(c,tw*i/n,0,tw*i/n,th,'#ffffff',1,28);drawOn(c,0,th*i/n,tw,th*i/n,'#ffffff',1,28)}}
+  if($('crossEnabled').checked){let x=tw*+$('xPos').value/100,y=th*+$('yPos').value/100;drawOn(c,x,0,x,th,'#ff3333',2,90);drawOn(c,0,y,tw,y,'#ff3333',2,90)}
+  refs.forEach(o=>drawReference(c,o,tw,th));drawCalibrationOverlays(c,tw,th);
+ }
+ c.restore();c.restore();const link=document.createElement('a');link.download='microscope-v1.7.1-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';link.href=out.toDataURL('image/png');link.click();
+};
 function drawOn(c,x1,y1,x2,y2,color,width,opacity){c.save();c.strokeStyle=color;c.lineWidth=width;c.globalAlpha=opacity/100;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
-function pointerPos(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}}
-canvas.addEventListener('pointerdown',e=>{let p=pointerPos(e),w=canvas.clientWidth,h=canvas.clientHeight,best=null,dist=Infinity;refs.forEach(o=>{let d=o.type==='v'?Math.abs(p.x-o.x)*w:o.type==='h'?Math.abs(p.y-o.y)*h:Math.abs(Math.hypot((p.x-o.x)*w,(p.y-o.y)*h)-o.r*Math.min(w,h));if(d<dist){dist=d;best=o}});if(best&&dist<18){selectedId=best.id;drag={id:best.id};canvas.setPointerCapture(e.pointerId);renderList()}});
-canvas.addEventListener('pointermove',e=>{if(!drag)return;let p=pointerPos(e),o=refs.find(x=>x.id===drag.id);if(!o)return;if(o.groupId){let group=refs.filter(x=>x.groupId===o.groupId),type=o.groupType,dim=type==='v'?canvas.clientWidth:canvas.clientHeight,spacing=o.groupSpacing||40,center=type==='v'?p.x:p.y;group.forEach(x=>{let off=(x.groupIndex-(group.length-1)/2)*spacing/dim;if(type==='v')x.x=Math.max(0,Math.min(1,center+off));else x.y=Math.max(0,Math.min(1,center+off))})}else if(o.type==='v')o.x=Math.max(0,Math.min(1,p.x));else if(o.type==='h')o.y=Math.max(0,Math.min(1,p.y));else{o.x=Math.max(0,Math.min(1,p.x));o.y=Math.max(0,Math.min(1,p.y))}draw();renderList()});
+function pointerPos(e){return viewPointFromPointer(e)}
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('pointerdown',e=>{
+ if($('panMode').checked){drag={pan:true,startX:e.clientX,startY:e.clientY,baseX:viewState.panX,baseY:viewState.panY};canvas.setPointerCapture(e.pointerId);return}
+ const p=pointerPos(e);
+ if(calibrationMode==='calibrate'){pendingPoints.push(p);draw();if(pendingPoints.length===2)finishCalibration();else updateCalibrationUI();return}
+ if(calibrationMode==='measure-set-origin'){
+  coordinateOrigin={...p};pendingPoints=[];setCalibrationMode(null);updateOriginStatus();$('advancedHelp').textContent='Coordinate Origin updated. Start X/Y Coordinate to measure from this point.';draw();return;
+ }
+ if(calibrationMode==='measure'||calibrationMode==='measure-h'||calibrationMode==='measure-v'||calibrationMode==='measure-coordinate'||calibrationMode==='measure-diameter'||calibrationMode==='measure-center'){
+  if(calibrationMode==='measure-coordinate'&&coordinateOrigin){
+   pendingPoints.push(p);draw();addCoordinateMeasurement(coordinateOrigin,p);return;
+  }
+  pendingPoints.push(p);draw();
+  if(calibrationMode==='measure-coordinate'&&pendingPoints.length===1){coordinateOrigin={...p};$('advancedHelp').textContent='Origin set. Now click the point to report X and Y coordinates.';updateOriginStatus()}
+  if(pendingPoints.length===(calibrationMode==='measure-diameter'?3:2)){
+   const pts=[...pendingPoints];
+   if(calibrationMode==='measure-coordinate')addCoordinateMeasurement(pts[0],pts[1]);
+   else if(calibrationMode==='measure-diameter')addDiameterMeasurement(pts);
+   else if(calibrationMode==='measure-center')addCenterDistance(pts[0],pts[1]);
+   else addMeasurement(pts[0],pts[1],calibrationMode==='measure-h'?'h':calibrationMode==='measure-v'?'v':'free');
+  }
+  return;
+ }
+ const w=canvas.clientWidth,h=canvas.clientHeight;let best=null,dist=Infinity;
+ refs.forEach(o=>{if(o.visible===false)return;let d;if(o.type==='v')d=Math.abs(p.x-o.x)*w;else if(o.type==='h')d=Math.abs(p.y-o.y)*h;else if(o.type==='ruler')d=o.orientation==='h'?Math.abs(p.y-o.y)*h:Math.abs(p.x-o.x)*w;else if(o.type==='angle')d=Math.hypot((p.x-o.x)*w,(p.y-o.y)*h);else d=Math.abs(Math.hypot((p.x-o.x)*w,(p.y-o.y)*h)-o.r*Math.min(w,h));if(d<dist){dist=d;best=o}});
+ if(best&&dist<22){selectedId=best.id;drag=best.locked?null:{id:best.id};if(drag)canvas.setPointerCapture(e.pointerId);renderList();return}
+ selectMeasurementAt(p);
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(drag.pan){viewState.panX=Math.max(-1000,Math.min(1000,drag.baseX+e.clientX-drag.startX));viewState.panY=Math.max(-1000,Math.min(1000,drag.baseY-(e.clientY-drag.startY)));$('panX').value=Math.max(-500,Math.min(500,viewState.panX));$('panY').value=Math.max(-500,Math.min(500,viewState.panY));applyViewTransform();return}
+ const p=pointerPos(e),o=refs.find(x=>x.id===drag.id);if(!o||o.locked)return;
+ if(o.groupId){const group=refs.filter(x=>x.groupId===o.groupId);if(o.groupType==='v'||o.groupType==='h'){const type=o.groupType,dim=type==='v'?canvas.clientWidth:canvas.clientHeight,spacing=o.groupSpacing||40,center=type==='v'?p.x:p.y;group.forEach(x=>{const off=(x.groupIndex-(group.length-1)/2)*spacing/dim;if(type==='v')x.x=Math.max(0,Math.min(1,center+off));else x.y=Math.max(0,Math.min(1,center+off))})}else{const dx=p.x-o.x,dy=p.y-o.y;group.forEach(x=>{x.x=Math.max(0,Math.min(1,x.x+dx));x.y=Math.max(0,Math.min(1,x.y+dy))})}}
+ else if(o.type==='v')o.x=Math.max(0,Math.min(1,p.x));else if(o.type==='h')o.y=Math.max(0,Math.min(1,p.y));else if(o.type==='ruler'){if(o.orientation==='h')o.y=Math.max(0,Math.min(1,p.y));else o.x=Math.max(0,Math.min(1,p.x))}else{o.x=Math.max(0,Math.min(1,p.x));o.y=Math.max(0,Math.min(1,p.y))}
+ draw();renderList();
+});
 canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
 const PRESET_KEY='umca-presets-v1';
 function getPresets(){try{return JSON.parse(localStorage.getItem(PRESET_KEY)||'{}')}catch(e){return {}}}
 function refreshPresetSelect(selected=''){let all=getPresets(),sel=$('presetSelect');sel.innerHTML='';let names=Object.keys(all).sort((a,b)=>a.localeCompare(b));if(!names.length){sel.innerHTML='<option value="">No saved presets</option>';return}names.forEach(name=>{let o=document.createElement('option');o.value=name;o.textContent=name;sel.append(o)});if(selected&&all[selected])sel.value=selected}
-function currentPreset(){return {version:'1.1.3',refs:JSON.parse(JSON.stringify(refs)),cross:$('crossEnabled').checked,grid:$('gridEnabled').checked,gridCount:$('gridCount').value,x:$('xPos').value,y:$('yPos').value,parallelAlignment:$('parallelAlignment').value}}
-function applyPreset(p){refs=Array.isArray(p.refs)?p.refs:[];nextId=refs.length+1;nextGroupId=refs.length+1;selectedId=null;selectedParallelGroup=null;$('crossEnabled').checked=!!p.cross;$('gridEnabled').checked=!!p.grid;$('gridCount').value=p.gridCount||8;$('xPos').value=p.x??50;$('yPos').value=p.y??50;$('parallelAlignment').value=p.parallelAlignment||'centerline';$('parallelAlignment').dispatchEvent(new Event('change'));renderList();updateLabels()}
+
+const REPORTS_KEY='usbMicroscopeInspectionReportsV2';
+function reportInfo(){
+ return {partNo:$('reportPartNo').value.trim(),partName:$('reportPartName').value.trim(),lotNo:$('reportLotNo').value.trim(),inspector:$('reportInspector').value.trim(),date:$('reportDate').value||new Date().toISOString().slice(0,10),machine:$('reportMachine').value.trim(),remarks:$('reportRemarks').value.trim()};
+}
+function setReportInfo(info={}){
+ $('reportPartNo').value=info.partNo||'';$('reportPartName').value=info.partName||'';$('reportLotNo').value=info.lotNo||'';$('reportInspector').value=info.inspector||'';$('reportDate').value=info.date||new Date().toISOString().slice(0,10);$('reportMachine').value=info.machine||'';$('reportRemarks').value=info.remarks||'';
+}
+function reportMetrics(){
+ const states=measurements.map(m=>resultStatus(m).status);
+ const pass=states.filter(x=>x==='PASS').length,fail=states.filter(x=>x==='FAIL').length,pending=states.length-pass-fail;
+ return {total:states.length,pass,fail,pending,overall:fail?'FAIL':(states.length>0&&pending===0?'PASS':'PENDING')};
+}
+function updateReportSummary(){
+ const m=reportMetrics();if(!$('kpiTotal'))return;
+ $('kpiTotal').textContent=m.total;$('kpiPass').textContent=m.pass;$('kpiFail').textContent=m.fail;$('kpiPending').textContent=m.pending;
+ if($('compactTotal')){$('compactTotal').textContent=m.total;$('compactPass').textContent=m.pass;$('compactFail').textContent=m.fail;$('compactPending').textContent=m.pending}
+ const el=$('overallReportStatus');el.textContent=`Overall Result: ${m.overall}`;el.className='report-status '+(m.overall==='PASS'?'pass':m.overall==='FAIL'?'fail':'pending');
+}
+function showReportImage(){
+ const wrap=$('reportImageWrap');if(!wrap)return;wrap.innerHTML='';
+ if(!reportImageData){wrap.innerHTML='<span class="note">No inspection image captured yet.</span>';return}
+ const img=document.createElement('img');img.src=reportImageData;img.alt='Inspection image with measurement overlays';wrap.append(img);
+}
+function captureReportImage(){
+ const w=video.videoWidth,h=video.videoHeight;if(!w||!h){alert('Start the microscope camera before capturing the inspection image.');return}
+ const maxW=1600,scale=Math.min(1,maxW/w),out=document.createElement('canvas');out.width=Math.round(w*scale);out.height=Math.round(h*scale);
+ const c=out.getContext('2d');c.save();applySnapshotTransform(c,out.width,out.height);c.scale(scale,scale);c.drawImage(video,0,0,w,h);
+ const tw=canvas.clientWidth,th=canvas.clientHeight;c.save();c.scale(out.width/tw,out.height/th);
+ if(!hidden){
+  if($('gridEnabled').checked){let n=+$('gridCount').value;for(let i=1;i<n;i++){drawOn(c,tw*i/n,0,tw*i/n,th,'#ffffff',1,28);drawOn(c,0,th*i/n,tw,th*i/n,'#ffffff',1,28)}}
+  if($('crossEnabled').checked){let x=tw*+$('xPos').value/100,y=th*+$('yPos').value/100;drawOn(c,x,0,x,th,'#ff3333',2,90);drawOn(c,0,y,tw,y,'#ff3333',2,90)}
+  refs.forEach(o=>{if(o.visible!==false)drawReference(c,o,tw,th)});drawCalibrationOverlays(c,tw,th);
+ }
+ c.restore();c.restore();
+ reportImageData=out.toDataURL('image/jpeg',.84);showReportImage();
+}
+function getSavedReports(){try{return JSON.parse(localStorage.getItem(REPORTS_KEY)||'{}')}catch(e){return {}}}
+function refreshReportHistory(selected=''){
+ const sel=$('reportHistorySelect');if(!sel)return;const all=getSavedReports();sel.innerHTML='<option value="">Select saved inspection…</option>';
+ Object.values(all).sort((a,b)=>(b.savedAt||'').localeCompare(a.savedAt||'')).forEach(r=>{const op=document.createElement('option');op.value=r.id;op.textContent=`${r.id} · ${r.info?.partNo||'No Part No.'} · ${r.info?.lotNo||'No Lot'} · ${r.metrics?.overall||'PENDING'}`;sel.append(op)});
+ if(selected)sel.value=selected;
+}
+function makeInspectionRecord(){
+ const metrics=reportMetrics(),info=reportInfo();
+ return {schemaVersion:2,id:currentReportId||`INS-${new Date().toISOString().replace(/[-:T.Z]/g,'').slice(0,14)}`,savedAt:new Date().toISOString(),info,metrics,image:reportImageData,measurements:JSON.parse(JSON.stringify(measurements)),calibration:JSON.parse(JSON.stringify(calibration)),view:JSON.parse(JSON.stringify(viewState)),coordinateOrigin:coordinateOrigin?{...coordinateOrigin}:null,measurementGroups:[...measurementGroups],groupColors:{...groupColors},refs:JSON.parse(JSON.stringify(refs)),cross:$('crossEnabled').checked,grid:$('gridEnabled').checked,gridCount:$('gridCount').value,x:$('xPos').value,y:$('yPos').value};
+}
+function saveInspection(){
+ if(!measurements.length){alert('Add at least one measurement before saving an inspection.');return}
+ const record=makeInspectionRecord();currentReportId=record.id;
+ try{const all=getSavedReports();all[record.id]=record;localStorage.setItem(REPORTS_KEY,JSON.stringify(all));refreshReportHistory(record.id);alert(`Inspection ${record.id} saved in this browser.`)}
+ catch(e){alert('Could not save this inspection. Browser storage may be full. Clear older records or export the image separately.')}
+}
+function openInspection(){
+ const id=$('reportHistorySelect').value,record=getSavedReports()[id];if(!id||!record){alert('Select a saved inspection first.');return}
+ currentReportId=record.id;setReportInfo(record.info||{});reportImageData=record.image||null;showReportImage();
+ measurements=Array.isArray(record.measurements)?record.measurements:[];selectedMeasurementId=null;measurements.forEach((m,i)=>{if(!m.id)m.id=i+1;normalizeMeasurementSpec(m)});
+ calibration=record.calibration||calibration;coordinateOrigin=record.coordinateOrigin||null;measurementGroups=record.measurementGroups||['Ungrouped'];groupColors=record.groupColors||{'Ungrouped':'#F2C94C'};refs=record.refs||[];viewState=record.view||{zoom:100,panX:0,panY:0,rotation:0};
+ $('crossEnabled').checked=!!record.cross;$('gridEnabled').checked=!!record.grid;$('gridCount').value=record.gridCount||8;$('xPos').value=record.x??50;$('yPos').value=record.y??50;
+ nextMeasurementId=measurements.reduce((n,m)=>Math.max(n,m.id||0),0)+1;refreshCalibrationValidity();renderMeasurements();renderInspectionTable();updateOriginStatus();renderList();applyViewTransform();updateLabels();
+}
+function newInspection(){
+ if(measurements.length&&!confirm('Start a new inspection? Unsaved measurements and report information will be cleared.'))return;
+ currentReportId=null;measurements=[];selectedMeasurementId=null;nextMeasurementId=1;reportImageData=null;setReportInfo({});showReportImage();renderMeasurements();renderInspectionTable();refreshReportHistory();draw();
+}
+function csvEscape(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function exportInspectionCsv(){
+ if(!measurements.length){alert('No measurements to export.');return}
+ const info=reportInfo(),metrics=reportMetrics(),rows=[
+ ['USB Microscope Crossline Analyzer V2.0.4.2 Inspection Report'],
+ ['Part No.',info.partNo],['Part Name',info.partName],['Lot No.',info.lotNo],['Inspector',info.inspector],['Inspection Date',info.date],['Equipment',info.machine],['Remarks',info.remarks],['Overall Result',metrics.overall],['Total',metrics.total],['PASS',metrics.pass],['FAIL',metrics.fail],['Pending',metrics.pending],[],
+ ['ID','Measurement','Type','Group','Actual','Unit','Nominal','LSL','USL','Deviation','Status']
+ ];
+ measurements.forEach((m,i)=>{normalizeMeasurementSpec(m);const r=resultStatus(m);rows.push([`M${m.id||i+1}`,m.name,m.type,m.group,m.value,m.unit,m.nominal,m.lsl,m.usl,r.deviation,r.status])});
+ const csv='\ufeff'+rows.map(row=>row.map(csvEscape).join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Inspection_${(info.partNo||'Report').replace(/[^a-z0-9-_]+/gi,'_')}_${info.date}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportInspectionPdf(){
+ if(!measurements.length){alert('No measurements to export.');return}
+ const info=reportInfo(),metrics=reportMetrics(),image=reportImageData;
+ const esc=v=>String(v??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+ const rows=measurements.map((m,i)=>{normalizeMeasurementSpec(m);const r=resultStatus(m);return `<tr><td>M${m.id||i+1}</td><td>${esc(m.name)}</td><td>${esc(m.type)}</td><td>${esc(m.group)}</td><td>${esc(formatMeasure(m.value,m.unit))}</td><td>${esc(m.nominal)}</td><td>${esc(m.lsl)}</td><td>${esc(m.usl)}</td><td>${r.deviation===null?'—':esc(r.deviation.toFixed(4))}</td><td class="${r.status.toLowerCase()==='pass'?'pass':r.status.toLowerCase()==='fail'?'fail':'pending'}">${esc(r.status)}</td></tr>`}).join('');
+ const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to generate the PDF report.');return}
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Inspection Report ${esc(info.partNo)}</title><style>body{font:12px Arial,sans-serif;color:#222;margin:24px}h1{font-size:20px}h2{font-size:14px;margin-top:22px}.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.meta div{padding:7px;background:#f3f5f4}.summary{display:flex;gap:10px;margin:12px 0}.summary div{padding:8px 14px;background:#f3f5f4}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #bbb;padding:6px;text-align:center}th{background:#eee}.pass{color:#16733a;font-weight:bold}.fail{color:#b42318;font-weight:bold}.pending{color:#8a6500;font-weight:bold}img{max-width:100%;max-height:360px;object-fit:contain;margin-top:8px}.remarks{white-space:pre-wrap}@media print{button{display:none}}</style></head><body><h1>Engineering Inspection Report</h1><div>Report ID: ${esc(currentReportId||'Unsaved')} · Generated: ${new Date().toLocaleString()}</div><div class="meta"><div><b>Part No.</b><br>${esc(info.partNo)}</div><div><b>Part Name</b><br>${esc(info.partName)}</div><div><b>Lot No.</b><br>${esc(info.lotNo)}</div><div><b>Inspector</b><br>${esc(info.inspector)}</div><div><b>Inspection Date</b><br>${esc(info.date)}</div><div><b>Equipment</b><br>${esc(info.machine)}</div></div><h2>Inspection Summary · ${metrics.overall}</h2><div class="summary"><div>Total: ${metrics.total}</div><div>PASS: ${metrics.pass}</div><div>FAIL: ${metrics.fail}</div><div>Pending: ${metrics.pending}</div></div><h2>Measurement Results</h2><table><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Group</th><th>Actual</th><th>Nominal</th><th>LSL</th><th>USL</th><th>Deviation</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table><h2>Inspection Image</h2>${image?`<img src="${image}">`:'<p>No image captured.</p>'}<h2>Remarks</h2><div class="remarks">${esc(info.remarks)}</div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+ w.document.close();
+}
+function currentPreset(){return {version:'2.0.4.2',reportInfo:reportInfo(),reportImageData,view:{...viewState},calibration:JSON.parse(JSON.stringify(calibration)),measurements:JSON.parse(JSON.stringify(measurements)),measurementGroups:[...measurementGroups],groupColors:{...groupColors},coordinateOrigin:coordinateOrigin?{...coordinateOrigin}:null,refs:JSON.parse(JSON.stringify(refs)),cross:$('crossEnabled').checked,grid:$('gridEnabled').checked,gridCount:$('gridCount').value,x:$('xPos').value,y:$('yPos').value,parallelAlignment:$('parallelAlignment').value}}
+function applyPreset(p){refs=Array.isArray(p.refs)?p.refs:[];refs.forEach(o=>{if(o.visible===undefined)o.visible=true;if(o.locked===undefined)o.locked=false});nextId=refs.length+1;nextGroupId=refs.length+1;selectedId=null;selectedParallelGroup=null;$('crossEnabled').checked=!!p.cross;$('gridEnabled').checked=!!p.grid;$('gridCount').value=p.gridCount||8;$('xPos').value=p.x??50;$('yPos').value=p.y??50;$('parallelAlignment').value=p.parallelAlignment||'centerline';$('parallelAlignment').dispatchEvent(new Event('change'));viewState=p.view?{zoom:p.view.zoom||100,panX:p.view.panX||0,panY:p.view.panY||0,rotation:p.view.rotation||0}:{zoom:100,panX:0,panY:0,rotation:0};$('zoomLevel').value=viewState.zoom;$('panX').value=Math.max(-500,Math.min(500,viewState.panX));$('panY').value=Math.max(-500,Math.min(500,viewState.panY));$('rotationAngle').value=viewState.rotation;calibration=p.calibration||{valid:false,method:'scale',known:1,unit:'mm',pxPerUnit:0,points:[]};measurements=Array.isArray(p.measurements)?p.measurements:[];measurements.forEach((m,i)=>{if(!m.id)m.id=i+1;if(!m.name)m.name=`Measurement ${m.id}`;if(!m.group)m.group='Ungrouped';if(m.showAnnotation===undefined)m.showAnnotation=true});measurementGroups=Array.isArray(p.measurementGroups)?p.measurementGroups:['Ungrouped'];if(!measurementGroups.includes('Ungrouped'))measurementGroups.unshift('Ungrouped');groupColors=p.groupColors&&typeof p.groupColors==='object'?{...p.groupColors}:{'Ungrouped':'#F2C94C'};if(groupColors.Ungrouped==='#8b949e')groupColors.Ungrouped='#F2C94C';ensureGroupColors();coordinateOrigin=p.coordinateOrigin?{...p.coordinateOrigin}:null;if(p.reportInfo)setReportInfo(p.reportInfo);reportImageData=p.reportImageData||null;showReportImage();editMeasurementId=null;nextMeasurementId=measurements.reduce((m,x)=>Math.max(m,x.id||0),0)+1;$('calMethod').value=calibration.method||'scale';$('calKnown').value=calibration.known||1;$('calUnit').value=calibration.unit||'mm';pendingPoints=[];calibrationMode=null;refreshCalibrationValidity();renderMeasurements();renderInspectionTable();updateOriginStatus();applyViewTransform();renderList();updateLabels()}
 $('savePreset').onclick=()=>{let name=prompt('Enter a name for this preset:');if(!name||!name.trim())return;let all=getPresets();all[name.trim()]=currentPreset();localStorage.setItem(PRESET_KEY,JSON.stringify(all));refreshPresetSelect(name.trim());alert('Preset saved in this browser profile. Use Export JSON File to create a portable file.')};
 $('loadPreset').onclick=()=>{let name=$('presetSelect').value,all=getPresets();if(!name||!all[name]){alert('Select a saved preset first.');return}applyPreset(all[name])};
 $('deletePreset').onclick=()=>{let name=$('presetSelect').value;if(!name)return;let all=getPresets();if(!all[name])return;if(!confirm(`Delete preset "${name}" from this browser?`))return;delete all[name];localStorage.setItem(PRESET_KEY,JSON.stringify(all));refreshPresetSelect()};
 $('exportPreset').onclick=()=>{let name=$('presetSelect').value,all=getPresets(),p=name&&all[name]?all[name]:currentPreset(),fileName=(name||'Microscope-Reference-Preset').replace(/[^a-z0-9-_]+/gi,'_')+'.json',blob=new Blob([JSON.stringify({name:name||'Current Preset',preset:p},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;a.click();URL.revokeObjectURL(a.href)};
 $('importPreset').onclick=()=>$('presetFile').click();
 $('presetFile').onchange=async e=>{let file=e.target.files?.[0];if(!file)return;try{let data=JSON.parse(await file.text()),name=data.name||file.name.replace(/\.json$/i,''),p=data.preset||data;if(!Array.isArray(p.refs))throw new Error('Invalid preset file.');let all=getPresets();all[name]=p;localStorage.setItem(PRESET_KEY,JSON.stringify(all));refreshPresetSelect(name);alert(`Imported "${name}" into this browser.`)}catch(err){alert('Import failed: '+err.message)}finally{e.target.value=''}};
-refreshPresetSelect();
+
+
+const LIVE_VIEW_MODE_KEY='umca-live-view-mode-v204';
+function applyLiveViewMode(mode){
+ const selected=mode==='fixed'?'fixed':'normal';
+ const livePanel=document.querySelector('main > section.panel');
+ livePanel.classList.toggle('live-fixed-mode',selected==='fixed');
+ $('liveViewMode').value=selected;
+ try{localStorage.setItem(LIVE_VIEW_MODE_KEY,selected)}catch(e){}
+}
+let initialLiveMode='normal';
+try{initialLiveMode=localStorage.getItem(LIVE_VIEW_MODE_KEY)||'normal'}catch(e){}
+$('liveViewMode').addEventListener('change',e=>applyLiveViewMode(e.target.value));
+applyLiveViewMode(initialLiveMode);
+
+$('reportDate').value=new Date().toISOString().slice(0,10);
+const INSPECTION_PANEL_KEY='umca-inspection-panel-open-v203';
+const inspectionDetails=$('inspectionDataDetails');
+try{
+ const savedInspectionPanelState=localStorage.getItem(INSPECTION_PANEL_KEY);
+ inspectionDetails.open=savedInspectionPanelState===null?true:savedInspectionPanelState==='true';
+}catch(e){inspectionDetails.open=true}
+inspectionDetails.addEventListener('toggle',()=>{try{localStorage.setItem(INSPECTION_PANEL_KEY,String(inspectionDetails.open))}catch(e){}});
+
+$('captureReportImage').onclick=captureReportImage;
+$('clearReportImage').onclick=()=>{reportImageData=null;showReportImage()};
+$('saveInspection').onclick=saveInspection;
+$('openInspection').onclick=openInspection;
+$('newInspection').onclick=newInspection;
+$('exportReportPdf').onclick=exportInspectionPdf;
+$('exportReportCsv').onclick=exportInspectionCsv;
+['reportPartNo','reportPartName','reportLotNo','reportInspector','reportDate','reportMachine','reportRemarks'].forEach(id=>$(id).addEventListener('input',()=>{currentReportId=null}));
+refreshReportHistory();showReportImage();updateReportSummary();
+$('zoomLevel').addEventListener('input',setViewFromControls);
+$('rotationAngle').addEventListener('input',setViewFromControls);
+$('panX').addEventListener('input',setViewFromControls);
+$('panY').addEventListener('input',setViewFromControls);
+$('panMode').addEventListener('change',applyViewTransform);
+$('resetView').onclick=resetView;
+$('startCalibration').onclick=()=>{
+ const known=Number($('calKnown').value);if(!video.videoWidth||!video.videoHeight){alert('Start the USB microscope camera before calibration.');return}if(!(known>0)){alert('Enter a known reference distance greater than zero.');return}
+ calibration.method=$('calMethod').value;calibration.known=known;calibration.unit=$('calUnit').value;setCalibrationMode('calibrate');
+};
+$('cancelCalibration').onclick=()=>setCalibrationMode(null);
+$('resetCalibration').onclick=()=>{if(!confirm('Reset calibration and clear all measurements?'))return;calibration={valid:false,method:$('calMethod').value,known:Number($('calKnown').value)||1,unit:$('calUnit').value,pxPerUnit:0,points:[]};measurements=[];pendingPoints=[];setCalibrationMode(null);renderMeasurements();updateCalibrationUI();draw()};
+function beginMeasurement(mode){
+ if(!calibrationSetupMatches()){alert('Please calibrate first, or repeat calibration after changing camera or resolution.');return}
+ setCalibrationMode(mode);
+}
+$('startMeasure').onclick=()=>beginMeasurement('measure');
+$('startMeasureH').onclick=()=>beginMeasurement('measure-h');
+$('startMeasureV').onclick=()=>beginMeasurement('measure-v');
+$('startCoordinate').onclick=()=>{if(!calibrationSetupMatches()){alert('Please calibrate first.');return}$('advancedHelp').textContent=coordinateOrigin?'Click the target point. Coordinates will be measured from the saved Origin.':'Click the coordinate Origin, then click the target point.';beginMeasurement('measure-coordinate')};
+$('startDiameter').onclick=()=>{if(!calibrationSetupMatches()){alert('Please calibrate first.');return}$('advancedHelp').textContent='Click three points along the circumference of the circle.';beginMeasurement('measure-diameter')};
+$('startCenterDistance').onclick=()=>{if(!calibrationSetupMatches()){alert('Please calibrate first.');return}$('advancedHelp').textContent='Click the first center, then the second center.';beginMeasurement('measure-center')};
+$('setCoordinateOrigin').onclick=()=>{if(!calibrationSetupMatches()){alert('Please calibrate first.');return}$('advancedHelp').textContent='Click the desired coordinate origin on the Live View.';beginMeasurement('measure-set-origin')};
+$('clearCoordinateOrigin').onclick=()=>{coordinateOrigin=null;updateOriginStatus();draw()};
+$('addMeasurementGroup').onclick=addMeasurementGroup;
+$('clearMeasures').onclick=()=>{if(!confirm('Clear all measurement results?'))return;measurements=[];selectedMeasurementId=null;editMeasurementId=null;pendingPoints=[];renderMeasurements();renderInspectionTable();draw()};
+$('calMethod').addEventListener('change',()=>{$('calHelp').textContent=$('calMethod').value==='scale'?'Option A: select two points across a known scale distance.':'Option B: select two points across a known dimension on your master sample.'});
+$('cameraSelect').addEventListener('change',()=>refreshCalibrationValidity());
+$('resolutionSelect').addEventListener('change',()=>refreshCalibrationValidity());
+video.addEventListener('resize',()=>refreshCalibrationValidity());
+if(navigator.mediaDevices?.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{listCameras().then(refreshCalibrationValidity)});
+const THEME_KEY='usbMicroscopeCrosslineTheme';
+function applyTheme(theme){
+ const allowed=['blue','light','dark','minimal','pastel-pink','pastel-green','digital'];
+ const selected=allowed.includes(theme)?theme:'pastel-green';
+ document.body.dataset.theme=selected;
+ $('themeSelect').value=selected;
+ try{localStorage.setItem(THEME_KEY,selected)}catch(e){}
+}
+$('themeSelect').addEventListener('change',e=>applyTheme(e.target.value));
+let savedTheme='pastel-green';try{savedTheme=localStorage.getItem(THEME_KEY)||'pastel-green'}catch(e){}
+applyTheme(savedTheme);
+updateCalibrationUI();renderMeasurements();renderInspectionTable();updateOriginStatus();refreshPresetSelect();
 if(navigator.mediaDevices?.addEventListener)navigator.mediaDevices.addEventListener('devicechange',listCameras);window.addEventListener('resize',()=>{resize();draw()});if(navigator.mediaDevices?.getUserMedia)listCameras();else setStatus('Browser camera API unavailable');resize();renderList();updateLabels();
 </script>
 </body></html>
